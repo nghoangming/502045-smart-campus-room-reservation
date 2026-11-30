@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
+  output: "standalone",
   allowedDevOrigins: ["192.168.1.44", "127.0.0.1", "*.trycloudflare.com"], 
   experimental: { agentUpgrade: "security" },
   async rewrites() {

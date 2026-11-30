@@ -30,12 +30,12 @@ Sản phẩm dự kiến bao gồm ứng dụng web Smart Campus, Backend REST A
 
 | Đối tượng          | Chức năng                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------- |
-| Sinh viên          | Đăng nhập, đặt chỗ ngồi, đặt/hủy phòng tự học, điểm danh bằng QR Code và nhận thông báo.    |
-| Giảng viên         | Đăng nhập, đặt phòng học lý thuyết/thực hành, quản lý điểm danh và báo cáo sự cố phòng học. |
-| Quản trị viên      | Quản lý phòng, tài nguyên, tài khoản và quyền truy cập theo phạm vi được quy định.          |
-| Hệ thống thông báo | Hỗ trợ gửi thông báo về thay đổi lịch, phòng và các sự kiện liên quan khi được triển khai.  |
+| Sinh viên          | Đăng nhập, đặt/hủy phòng tự học (xác nhận tự động khi không trùng lịch), đặt chỗ ngồi, điểm danh bằng QR hoặc nhập mã dự phòng, báo vắng và nhận thông báo. |
+| Giảng viên         | Đăng nhập, gửi yêu cầu đặt phòng lý thuyết/thực hành để quản trị viên duyệt, quản lý điểm danh và báo cáo sự cố phòng học. |
+| Quản trị viên      | Duyệt hoặc từ chối yêu cầu đặt phòng lớp học; quản lý phòng, tài nguyên, tài khoản và quyền truy cập theo phạm vi được quy định. |
+| Hệ thống thông báo | Gửi thông báo về kết quả duyệt, lịch phòng, báo vắng và các sự kiện liên quan. |
 
-Các chức năng trên mô tả phạm vi sản phẩm dự kiến. Chức năng nào đã hoàn thành cần được xác định theo mã nguồn và kết quả kiểm thử thực tế.
+Các luồng đặt phòng và điểm danh hiện hành được mô tả trong [SRS](docs/requirements/SRS.md), [backlog](docs/requirements/backlog.md) và các sơ đồ trong `docs/modelling/`. Bảng này mô tả hành vi trong mã nguồn; trạng thái kiểm thử được theo dõi riêng trong tài liệu kiểm thử.
 
 ### 2.2. Công nghệ dự kiến sử dụng
 
@@ -45,7 +45,7 @@ Các chức năng trên mô tả phạm vi sản phẩm dự kiến. Chức năn
 | Backend               | Java, Spring Boot                                       |
 | Database              | PostgreSQL                                              |
 | API                   | REST API, OpenAPI 3.1                                   |
-| Authentication        | JWT và phân quyền theo vai trò (RBAC)                   |
+| Authentication        | JWT ngắn hạn, refresh token HttpOnly xoay vòng và RBAC    |
 | Kiểm thử              | Playwright và các công cụ kiểm thử phù hợp              |
 | Quản lý mã nguồn      | Git, GitHub                                             |
 | Môi trường triển khai | Docker, Docker Compose và CI/CD theo phạm vi triển khai |
@@ -422,7 +422,7 @@ Smart Campus sử dụng PostgreSQL để lưu trữ dữ liệu.
 
 **Bước 2:** Tạo database theo tên được khai báo trong cấu hình Backend.
 
-**Bước 3:** Chạy các file `database/migrations/001` đến `026` theo thứ tự tên trên database trống. Với database đã có schema, chỉ chạy các migration tiếp theo chưa áp dụng. BE hiện tại đọc `users.auth_version` từ migration `024` và dùng quy tắc khóa ghế sau giờ học từ migration `026`; cần áp dụng các file này trước khi khởi động BE mới. Xem [hướng dẫn database](database/README.md).
+**Bước 3:** Chạy các file `database/migrations/001` đến `029` theo thứ tự tên trên database trống. Với database đã có schema, chỉ chạy các migration tiếp theo chưa áp dụng. BE hiện tại cần các migration đến `029`: `024` bổ sung `users.auth_version`, `026` khóa ghế sau giờ học và `029` bổ sung phiên refresh/khóa đăng nhập sai. Xem [hướng dẫn database](database/README.md).
 
 **Bước 4:** Nếu cần dữ liệu demo, kiểm tra seed trong migration `004`; không chạy lại trên database đã có dữ liệu.
 
@@ -506,21 +506,34 @@ Tài khoản demo, mật khẩu và các chức năng có thể sử dụng cầ
 
 ### 6.8. Khởi chạy bằng Docker Compose
 
-Nếu repository đã có cấu hình Docker Compose đầy đủ, người dùng có thể sử dụng phương án này để giảm số bước cài đặt thủ công.
+Máy cần Docker Desktop đang chạy ở chế độ Linux containers (WSL 2). Tại thư mục gốc repository, tạo `.env` từ `.env.example`, rồi thay `DB_PASSWORD` và `JWT_SECRET` bằng các chuỗi ngẫu nhiên; JWT secret cần ít nhất 32 byte. File `.env` đã được Git bỏ qua, không commit mật khẩu lên GitHub. Nếu muốn gửi email mời/kích hoạt hoặc khôi phục mật khẩu, điền thêm `SMTP_APP_PASSWORD`.
 
-Tại thư mục gốc repository, chạy:
-
-```bash
-docker compose up --build
+```powershell
+Copy-Item .env.example .env
+# Sửa .env trước khi chạy.
+docker compose up --build -d
+docker compose ps
 ```
 
-Để dừng các dịch vụ đang chạy, nhấn `Ctrl + C`. Có thể dùng lệnh sau để dừng các container do Compose quản lý:
+Mở `http://localhost:3000`. API qua frontend ở `http://localhost:3000/api/v1/health`. Compose chạy PostgreSQL 16, Backend Java 25 và Frontend Next.js. Lần đầu, PostgreSQL áp dụng toàn bộ `database/migrations/*.sql` theo thứ tự tên file. Migration `004` vẫn tạo các tài khoản demo (`admin@smartcampus.test` / `Admin@123`, `teacher@smartcampus.test` / `Teacher@123`, `student@smartcampus.test` / `Student@123`). Migration `029` bổ sung các bảng phiên đăng nhập và khóa đăng nhập sai, không thêm phòng hoặc ghế mẫu. Đặt `AUTH_COOKIE_SECURE=true` nếu triển khai sau HTTPS; để `false` khi chạy localhost HTTP.
 
-```bash
+Volume `postgres_data` giữ dữ liệu khi dừng/chạy lại. Các script khởi tạo chỉ tự chạy với volume database **trống**; khi cập nhật một DB đã có dữ liệu, áp dụng migration mới theo hướng dẫn [database](database/README.md), không xóa volume để nâng cấp.
+
+```powershell
+docker compose logs -f db backend frontend
 docker compose down
 ```
 
-Lưu ý: Các lệnh trên chỉ sử dụng được khi `docker-compose.yml` đã khai báo đầy đủ những dịch vụ cần thiết, thông tin môi trường và cách khởi chạy. Không giả định rằng toàn bộ Frontend, Backend và PostgreSQL đã được tích hợp Docker nếu cấu hình thực tế chưa hỗ trợ.
+Mặc định cổng 3000 chỉ mở trên chính máy đang chạy Docker (`127.0.0.1`). Nếu muốn đổi cổng, sửa `APP_PORT` trong `.env`; nếu cần cho máy khác truy cập, đặt `APP_BIND_ADDRESS=0.0.0.0` và cấu hình tường lửa/TLS thích hợp. **Không đưa bản demo này lên Internet khi còn tài khoản demo và mật khẩu cố định trong migration `004`.**
+
+Để đóng gói image và chuyển sang một máy Docker khác, sau khi build thành công:
+
+```powershell
+New-Item -ItemType Directory -Force dist | Out-Null
+docker image save -o dist/smart-campus-images.tar smart-campus-frontend:local smart-campus-backend:local smart-campus-db:local
+```
+
+Trên máy nhận, clone repository, dùng `docker image load -i smart-campus-images.tar`, tạo `.env` phù hợp, rồi chạy `docker compose up --no-build -d`. File image không chứa dữ liệu trong volume PostgreSQL; cần sao lưu database riêng nếu muốn chuyển dữ liệu hiện có.
 
 ### 6.9. Xử lý sự cố thường gặp
 

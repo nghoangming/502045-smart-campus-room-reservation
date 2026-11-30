@@ -90,7 +90,7 @@ public class RoomController {
             @RequestParam LocalTime startTime,
             @RequestParam LocalTime endTime) {
         if (!startTime.isBefore(endTime)) {
-            throw new IllegalArgumentException("startTime must be earlier than endTime");
+            throw new IllegalArgumentException("Thời gian bắt đầu phải trước thời gian kết thúc.");
         }
         return roomService.getAvailableRooms(date, startTime, endTime);
     }

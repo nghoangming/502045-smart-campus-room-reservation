@@ -24,5 +24,5 @@ export type WorkspaceContext = {
 export const viDate = (value: string) => new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 export const viTime = (value: string) => new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 export const roleName: Record<Role, string> = { ADMIN: "Quản trị", TEACHER: "Giảng viên", STUDENT: "Sinh viên" };
-export const bookingName: Record<Reservation["status"], string> = { PENDING: "Chờ duyệt", CONFIRMED: "Đã duyệt", REJECTED: "Từ chối", CANCELLED: "Đã hủy" };
+export const bookingName: Record<Reservation["status"], string> = { PENDING: "Chờ duyệt", CONFIRMED: "Đã duyệt", REJECTED: "Đã từ chối", CANCELLED: "Đã hủy" };
 export const incidentName: Record<Incident["status"], string> = { OPEN: "Mới", IN_PROGRESS: "Đang xử lý", RESOLVED: "Đã xử lý", REJECTED: "Từ chối" };

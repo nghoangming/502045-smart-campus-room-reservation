@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -110,6 +111,7 @@ public class UserProfileController {
 
     @PostMapping("/me/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
     public void changePassword(@RequestAttribute("authenticatedUserId") Long userId,
                                @Valid @RequestBody ChangePassword request) {
         List<String> hashes = jdbc.query("SELECT password_hash FROM users WHERE user_id = ?", (rs, n) -> rs.getString(1), userId);
@@ -119,6 +121,11 @@ public class UserProfileController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu mới phải khác mật khẩu cũ.");
         jdbc.update("UPDATE users SET password_hash = ?, auth_version=auth_version+1, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?",
                 passwords.encode(request.newPassword()), userId);
+        jdbc.update("UPDATE auth_sessions SET revoked_at=COALESCE(revoked_at,CURRENT_TIMESTAMP) WHERE user_id=?", userId);
+        jdbc.update("""
+                UPDATE auth_refresh_tokens SET revoked_at=COALESCE(revoked_at,CURRENT_TIMESTAMP)
+                WHERE session_id IN (SELECT session_id FROM auth_sessions WHERE user_id=?)
+                """, userId);
     }
 
     @GetMapping("/{id}/public")

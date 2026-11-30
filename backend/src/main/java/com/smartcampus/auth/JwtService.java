@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
+import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,6 +20,8 @@ public class JwtService {
     private final byte[] secret;
     private final ObjectMapper mapper;
     private final JdbcTemplate jdbc;
+    @Value("${app.jwt.access-ttl-seconds:900}")
+    private long accessTtlSeconds = 900;
 
     public JwtService(@Value("${app.jwt.secret}") String secret, ObjectMapper mapper, JdbcTemplate jdbc) {
         if (secret.getBytes(StandardCharsets.UTF_8).length < 32)
@@ -31,10 +34,15 @@ public class JwtService {
     public record IssuedToken(String value, Instant expiresAt) { }
 
     public IssuedToken issue(long userId) {
-        Instant expiresAt = Instant.now().plusSeconds(3600);
+        return issue(userId, null);
+    }
+
+    public IssuedToken issue(long userId, UUID sessionId) {
+        Instant expiresAt = Instant.now().plusSeconds(accessTtlSeconds);
         String header = encode("{\"alg\":\"HS256\",\"typ\":\"JWT\"}");
         Integer version = jdbc.queryForObject("SELECT auth_version FROM users WHERE user_id=?", Integer.class, userId);
-        String payload = encode("{\"sub\":\"" + userId + "\",\"iss\":\"smart-campus\",\"exp\":" + expiresAt.getEpochSecond() + ",\"ver\":" + version + "}");
+        String sessionClaim = sessionId == null ? "" : ",\"sid\":\"" + sessionId + "\"";
+        String payload = encode("{\"sub\":\"" + userId + "\",\"iss\":\"smart-campus\",\"exp\":" + expiresAt.getEpochSecond() + ",\"ver\":" + version + sessionClaim + "}");
         String signed = header + "." + payload;
         return new IssuedToken(signed + "." + ENCODER.encodeToString(sign(signed)), expiresAt);
     }
@@ -51,9 +59,20 @@ public class JwtService {
             long expiry = ((Number) claims.get("exp")).longValue();
             if (Instant.now().getEpochSecond() >= expiry) throw new IllegalArgumentException("JWT expired");
             long userId = Long.parseLong((String) claims.get("sub"));
-            Integer version = jdbc.queryForObject("SELECT auth_version FROM users WHERE user_id=?", Integer.class, userId);
-            if (version == null || !version.equals(((Number) claims.get("ver")).intValue()))
-                throw new IllegalArgumentException("JWT revoked");
+            int tokenVersion = ((Number) claims.get("ver")).intValue();
+            Object sessionClaim = claims.get("sid");
+            if (sessionClaim instanceof String sessionId) {
+                Integer version = jdbc.queryForObject("""
+                        SELECT u.auth_version FROM users u JOIN auth_sessions s ON s.user_id=u.user_id
+                        WHERE u.user_id=? AND s.session_id=? AND s.auth_version=u.auth_version
+                          AND s.revoked_at IS NULL AND s.idle_expires_at>CURRENT_TIMESTAMP
+                          AND s.absolute_expires_at>CURRENT_TIMESTAMP
+                        """, Integer.class, userId, UUID.fromString(sessionId));
+                if (version == null || version != tokenVersion) throw new IllegalArgumentException("JWT session revoked");
+            } else {
+                Integer version = jdbc.queryForObject("SELECT auth_version FROM users WHERE user_id=?", Integer.class, userId);
+                if (version == null || version != tokenVersion) throw new IllegalArgumentException("JWT revoked");
+            }
             return userId;
         } catch (Exception ex) {
             throw new IllegalArgumentException("Invalid or expired token", ex);

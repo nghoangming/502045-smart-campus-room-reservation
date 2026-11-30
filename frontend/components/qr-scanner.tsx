@@ -133,7 +133,7 @@ export function QrScanner({ onCode }: { onCode: (code: string) => void }) {
             {!running && <div className="ws-camera-placeholder"><ScanLine size={36} /><span>{starting ? "Đang mở camera..." : "Camera chưa sẵn sàng"}</span></div>}
           </div>
           {error && <p className="ws-camera-error" role="alert">{error}</p>}
-          <div className="ws-camera-footer"><span>Mã được điền tự động sau khi quét thành công.</span><button type="button" className="ws-button secondary" onClick={close}>Đóng camera</button></div>
+          <div className="ws-camera-footer"><span>Quét QR thành công sẽ tự động xác nhận điểm danh.</span><button type="button" className="ws-button secondary" onClick={close}>Đóng camera</button></div>
         </section>
       </div>, document.body)}
   </>;

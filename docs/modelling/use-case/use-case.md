@@ -1,5 +1,14 @@
 # Use case
 
+## Quy tắc nghiệp vụ hiện hành
+
+Các hình use case bên dưới là mô hình tổng quan. Khi đọc luồng đặt phòng, áp dụng hai kết quả khác nhau theo tác nhân và loại phòng:
+
+- Sinh viên đặt phòng tự học: hệ thống xác nhận ngay nếu thời gian hợp lệ và không trùng lịch.
+- Giảng viên đặt phòng lớp học: yêu cầu chờ quản trị viên duyệt hoặc từ chối.
+- Sinh viên điểm danh: quét QR hợp lệ tự ghi nhận điểm danh; chỉ nhập mã thủ công khi không quét được QR. Mỗi phương thức được ghi nhận riêng.
+- Các thông báo về duyệt, từ chối, hủy hoặc báo vắng phải dùng câu tiếng Việt tự nhiên, không hiển thị mã trạng thái nội bộ.
+
 ![Hình 1. Use case tổng quát](../images/04d_usecase_tong_quat.png)
 
 *Hình 1. Use case tổng quát của hệ thống.*

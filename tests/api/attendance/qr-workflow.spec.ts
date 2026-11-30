@@ -22,7 +22,7 @@ test('teacher generates QR challenge, student checks in, and teacher can view at
   expect(challenge.token).toBeTruthy();
   expect(new Date(challenge.expiresAt).getTime()).toBeGreaterThan(Date.now());
   const checkin = await request.post('/api/v1/attendance/check-in', {
-    headers: student, data: { qrCode: challenge.token, classSessionId: Number(sessionId) },
+    headers: student, data: { code: challenge.token, classSessionId: Number(sessionId), method: 'QR' },
   });
   expect(checkin.status()).toBe(201);
   const attendance = await checkin.json() as { id: number; status: string };

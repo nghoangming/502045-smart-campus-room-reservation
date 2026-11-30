@@ -1,6 +1,6 @@
 # Database đồng bộ
 
-Đây là bộ migration tuần tự cho PostgreSQL. Với database trống, chạy `migrations/001` đến `migrations/026` theo tên file. Với database đã có migration trước đó, chỉ chạy các file tiếp theo theo thứ tự; không chạy lại migration đã áp dụng. `004` chứa tài khoản, phòng, thiết bị và booking mẫu có ngày cố định 16/10/2026. Migration `024` bổ sung xác thực email cá nhân và khôi phục mật khẩu; BE hiện tại cần `024` vì JWT đọc `users.auth_version`.
+Đây là bộ migration tuần tự cho PostgreSQL. Với database trống, chạy `migrations/001` đến `migrations/029` theo tên file. Với database đã có migration trước đó, chỉ chạy các file tiếp theo theo thứ tự; không chạy lại migration đã áp dụng. `004` chứa tài khoản, phòng, thiết bị và booking mẫu có ngày cố định 16/10/2026. BE hiện tại cần migration `024` vì JWT đọc `users.auth_version` và migration `029` để lưu phiên đăng nhập/refresh token.
 
 ## Chức năng và quy tắc dữ liệu
 
@@ -80,3 +80,7 @@ Chạy `migrations/026_lock_seats_after_class_end.sql` một lần sau 025 trên
 ## 027–028: Hạn duyệt booking và phân công sự cố
 
 Chạy `027_booking_approval_deadline.sql` rồi `028_incident_staff_routing.sql` trên database đã có 026. Bản 027 chặn duyệt booking khi giờ bắt đầu đã tới, kể cả khi caller bỏ qua API; yêu cầu quá hạn vẫn có thể bị từ chối. Bản 028 giữ nguyên khả năng phân công người xử lý và thêm hai lựa chọn tổ phần cứng/phần mềm trong cùng ô phân công; khoa lấy từ người báo. Hai tổ chỉ là nhãn phân công, không tạo vai trò đăng nhập, trang nhân viên hoặc luồng báo cáo mới. Nếu bản nháp 028 cũ đã tạo role nhân viên, migration dọn role chưa dùng; nếu role đã gắn tài khoản, migration dừng để quản trị viên rà soát tài khoản trước khi chạy lại.
+
+## 029: Refresh token và khóa đăng nhập tạm thời
+
+Chạy `029_auth_sessions_and_login_lockout.sql` một lần sau 028. Migration tạo bảng phiên đăng nhập, lịch sử refresh token và bộ đếm đăng nhập sai; không đổi dữ liệu đặt phòng, ghế hoặc điểm danh. Backend giữ access JWT 15 phút, ràng buộc JWT với phiên đang hoạt động, lưu refresh token dưới dạng SHA-256 trong DB và cấp token mới mỗi lần refresh. Đăng xuất, đổi/đặt lại mật khẩu hoặc phát hiện refresh token cũ bị phát lại sau khoảng chờ xử lý đồng thời sẽ thu hồi phiên, khiến cả access JWT của phiên đó hết hiệu lực ngay. Cookie refresh là HttpOnly/SameSite=Strict, sống tối đa 7 ngày không hoạt động và 30 ngày tuyệt đối; đặt `AUTH_COOKIE_SECURE=true` khi chạy qua HTTPS. Năm lần nhập sai trong cửa sổ 15 phút khóa email đó trong 15 phút; email được lưu dưới HMAC, không lưu địa chỉ gốc. Dùng `ACCESS_TOKEN_TTL_SECONDS` để thay đổi hạn access token nếu cần.

@@ -1,4 +1,5 @@
 import { demoAuth } from "@/lib/demo-auth";
+import { apiErrorMessage, fetchWithUiNetworkError } from "@/lib/api-error-copy";
 
 export type ApiRoom = { id: number; code: string; name: string; location: string; status: "ACTIVE" | "MAINTENANCE"; type: "THEORY" | "LAB" | "SELF_STUDY"; capacity: number };
 export type ApiRoomWrite = Omit<ApiRoom, "id">;
@@ -7,28 +8,94 @@ export type ApiAdminUser = { id: number; code: string; name: string; email: stri
 export type ApiStudentFormImport = { total: number; imported: number; failed: number; rows: { line: number; name: string; personalEmail: string; intakeId: number | null; code: string | null; schoolEmail: string | null; error: string | null }[] };
 export type ApiStudentIntake = { id: number; name: string; phone: string | null; birthDate: string | null; gender: string | null; personalEmail: string; facultyCode: string; faculty: string; entryYear: number; status: "PENDING" | "APPROVED" | "REJECTED"; userId: number | null; createdAt: string };
 
+type RefreshResponse = { accessToken: string; expiresAt: string; id: number };
+type LockManagerLike = { request<T>(name: string, callback: () => Promise<T>): Promise<T> };
+let refreshPromise: Promise<string | null> | null = null;
+
+async function rotateAccessToken(observed: ReturnType<typeof demoAuth.access>): Promise<string | null> {
+  const rotate = async () => {
+    const current = demoAuth.access();
+    if (current && current.accessToken !== observed?.accessToken && current.expiresAt > Date.now() + 10_000)
+      return current.accessToken;
+    let response: Response | null = null;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      response = await fetchWithUiNetworkError("/api/v1/auth/refresh", {
+        method: "POST", headers: { "X-Auth-Request": "1" }, credentials: "same-origin",
+      });
+      if (response.status !== 409) break;
+      await new Promise(resolve => window.setTimeout(resolve, 250 * (attempt + 1)));
+    }
+    if (!response) throw new Error("Không thể làm mới phiên đăng nhập.");
+    if (response.status === 409) throw new Error("Phiên đăng nhập đang được làm mới. Vui lòng thử lại sau.");
+    if (response.status === 401 || response.status === 403) return null;
+    if (!response.ok) {
+      const body = await response.json().catch(() => null) as { message?: string } | null;
+      throw new Error(apiErrorMessage(response.status, body?.message, "/auth/refresh"));
+    }
+    const data = await response.json() as RefreshResponse;
+    if (demoAuth.current()?.id !== data.id) {
+      endLocalSession();
+      throw new Error("Phiên đăng nhập đã được thay thế. Vui lòng đăng nhập lại.");
+    }
+    demoAuth.setAccess(data.accessToken, data.expiresAt);
+    return data.accessToken;
+  };
+
+  const locks = (navigator as Navigator & { locks?: LockManagerLike }).locks;
+  if (locks) return locks.request("smart-campus-auth-refresh", rotate);
+  if (!refreshPromise) refreshPromise = rotate().finally(() => { refreshPromise = null; });
+  return refreshPromise;
+}
+
+async function validAccessToken(): Promise<string | null> {
+  const current = demoAuth.access();
+  if (current && current.expiresAt > Date.now() + 30_000) return current.accessToken;
+  return rotateAccessToken(current);
+}
+
+function endSession() {
+  const role = demoAuth.current()?.role;
+  void demoAuth.logout();
+  window.location.assign(role === "ADMIN" ? "/admin/login" : "/login");
+}
+
+function endLocalSession() {
+  const role = demoAuth.current()?.role;
+  demoAuth.signOut();
+  window.location.assign(role === "ADMIN" ? "/admin/login" : "/login");
+}
+
 export async function availableRooms(date: string, startTime: string, endTime: string): Promise<ApiRoom[]> {
   const params = new URLSearchParams({ date, startTime, endTime });
-  const response = await fetch(`/api/v1/rooms/availability?${params}`);
-  if (!response.ok) throw new Error(`Không thể tải phòng trống (HTTP ${response.status}).`);
+  const response = await fetchWithUiNetworkError(`/api/v1/rooms/availability?${params}`);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { message?: string; detail?: string } | null;
+    throw new Error(apiErrorMessage(response.status, body?.message ?? body?.detail, "/rooms/availability"));
+  }
   return response.json() as Promise<ApiRoom[]>;
 }
 
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const token = demoAuth.token();
-  if (!token) throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
-  const response = await fetch(`/api/v1${path}`, { ...options, headers: { ...(options?.body instanceof FormData ? {} : { "Content-Type": "application/json" }), Authorization: `Bearer ${token}`, ...options?.headers } });
+  if (!demoAuth.current()) throw new Error("Vui lòng đăng nhập để tiếp tục.");
+  let token = await validAccessToken();
+  if (!token) { endSession(); throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."); }
+  let accessUsed = demoAuth.access();
+  if (accessUsed && accessUsed.expiresAt > Date.now() + 10_000) {
+    token = accessUsed.accessToken;
+  } else {
+    accessUsed = { accessToken: token, expiresAt: 0 };
+  }
+  const send = (accessToken: string) => fetchWithUiNetworkError(`/api/v1${path}`, { ...options, headers: { ...(options?.body instanceof FormData ? {} : { "Content-Type": "application/json" }), Authorization: `Bearer ${accessToken}`, ...options?.headers } });
+  let response = await send(token);
   if (response.status === 401) {
-    const role = demoAuth.current()?.role;
-    demoAuth.signOut();
-    window.location.assign(role === "ADMIN" ? "/admin/login" : "/login");
-    throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+    const refreshed = await rotateAccessToken(accessUsed);
+    if (!refreshed) { endSession(); throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."); }
+    response = await send(refreshed);
+    if (response.status === 401) { endSession(); throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."); }
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { message?: string; detail?: string } | null;
-    throw new Error(response.status === 409
-      ? `409 Conflict: ${body?.message ?? "Tài nguyên đã được đặt trong khung giờ này."}`
-      : body?.message ?? body?.detail ?? `API ${response.status}: ${path}`);
+    throw new Error(apiErrorMessage(response.status, body?.message ?? body?.detail, path, options?.method ?? "GET"));
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
@@ -39,7 +106,8 @@ export type ApiClassSession = { id: number; bookingId: number; courseCode: strin
 export type ApiSeat = { id: number; roomId: number; seatNumber: number; status: "AVAILABLE" | "PENDING" | "RESERVED" | "UNAVAILABLE" | "DISABLED" | "OCCUPIED" | "MAINTENANCE" };
 export type ApiSeatReservation = { id: number; classSessionId: number; seatId: number; userId: number; roomId: number; status: string };
 export type ApiSeatHold = { id: number; classSessionId: number; seatId: number; expiresAt: string };
-export type ApiQr = { classSessionId: number; token: string; expiresAt: string };
+export type ApiQr = { classSessionId: number; token: string; manualCode: string; expiresAt: string };
+export type ApiCheckInMethod = "QR" | "MANUAL_CODE";
 export type ApiAttendance = { id: number | null; classSessionId: number; userId: number; seatId: number; seatNumber: number; status: "PRESENT" | "NOT_CHECKED_IN" | "PENDING" | "LATE" | "ABSENT" | "EXCUSED"; checkedInAt: string | null; studentName: string | null };
 export type ApiAbsenceRequest = { id: number; userId: number; classSessionId: number; type: "TEACHER" | "STUDENT"; reason: string; status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED"; reviewedBy: number | null; createdAt: string; reviewedAt: string | null };
 export type ApiNotification = { id: number; title: string; message: string; type: string | null; bookingId: number | null; read: boolean; createdAt: string; targetTab: "absences" | "incidents" | null };
@@ -103,7 +171,7 @@ export const campusApi = {
   confirmSeat: (id: number) => api<ApiSeatReservation>(`/seat-reservations/${id}/confirm`, { method: "PATCH" }),
   cancelSeat: (id: number) => api<ApiSeatReservation>(`/seat-reservations/${id}/cancel`, { method: "PATCH" }),
   generateQr: (classSessionId: number) => api<ApiQr>(`/class-sessions/${classSessionId}/qr`, { method: "POST" }),
-  checkIn: (qrCode: string, classSessionId: number) => api<ApiAttendance>("/attendance/check-in", { method: "POST", body: JSON.stringify({ qrCode, classSessionId }) }),
+  checkIn: (code: string, classSessionId: number, method: ApiCheckInMethod) => api<ApiAttendance>("/attendance/check-in", { method: "POST", body: JSON.stringify({ code, classSessionId, method }) }),
   attendance: (classSessionId: number) => api<ApiAttendance[]>(`/attendance?classSessionId=${classSessionId}`),
   myAttendance: () => api<number[]>("/attendance/mine"),
   myAttendanceDetails: () => api<ApiAttendance[]>("/attendance/mine/details"),
