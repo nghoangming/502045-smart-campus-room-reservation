@@ -98,6 +98,11 @@ public class AccountRecoveryService {
         Action action = validAction(request.token(), "PASSWORD_RESET");
         jdbc.update("UPDATE users SET password_hash=?, auth_version=auth_version+1, updated_at=CURRENT_TIMESTAMP WHERE user_id=?",
                 passwords.encode(request.password()), action.userId());
+        jdbc.update("UPDATE auth_sessions SET revoked_at=COALESCE(revoked_at,CURRENT_TIMESTAMP) WHERE user_id=?", action.userId());
+        jdbc.update("""
+                UPDATE auth_refresh_tokens SET revoked_at=COALESCE(revoked_at,CURRENT_TIMESTAMP)
+                WHERE session_id IN (SELECT session_id FROM auth_sessions WHERE user_id=?)
+                """, action.userId());
         jdbc.update("UPDATE account_action_tokens SET used_at=CURRENT_TIMESTAMP WHERE user_id=? AND purpose='PASSWORD_RESET' AND used_at IS NULL",
                 action.userId());
     }

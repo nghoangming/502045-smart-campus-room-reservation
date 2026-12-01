@@ -63,10 +63,10 @@ public class ReservationService {
     @Transactional
     public ReservationResponse create(ReservationRequest request, String roomType, Long userId) {
         if (!request.startTime().isBefore(request.endTime())) {
-            throw new IllegalArgumentException("startTime must be strictly before endTime");
+            throw new IllegalArgumentException("Thời gian bắt đầu phải trước thời gian kết thúc.");
         }
         if (!request.startTime().isAfter(OffsetDateTime.now())) {
-            throw new IllegalArgumentException("startTime must be in the future");
+            throw new IllegalArgumentException("Thời điểm bắt đầu phải ở tương lai.");
         }
 
         // Verify room exists
@@ -84,14 +84,12 @@ public class ReservationService {
                 request.roomId(), request.startTime(), request.endTime());
         if (!conflicts.isEmpty()) {
             throw new ReservationConflictException(
-                    "Room " + request.roomId() + " is already booked during the requested time slot");
+                    "Khung giờ này đã có lịch đặt phòng. Vui lòng chọn khung giờ khác.");
         }
 
-        Booking booking = Booking.create(
-                userId,
-                request.roomId(),
-                request.startTime(),
-                request.endTime());
+        Booking booking = "STUDY".equals(roomType)
+                ? Booking.createConfirmed(userId, request.roomId(), request.startTime(), request.endTime())
+                : Booking.create(userId, request.roomId(), request.startTime(), request.endTime());
 
         try {
             // Flush here so the database exclusion constraint is evaluated before

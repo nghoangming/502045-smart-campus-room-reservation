@@ -36,5 +36,6 @@ export function SeatReservationApiDetails({ id }: { id: number }) {
   const { data, error } = useSWR(`seat-reservation-detail-${id}`, () => campusApi.seatReservation(id));
   if (error) return <p role="alert">Không tải được chi tiết đặt ghế.</p>;
   if (!data) return <p>Đang tải chi tiết đặt ghế...</p>;
-  return <p>Lượt đặt #{data.id} · Buổi học #{data.classSessionId} · Ghế #{data.seatId} · {data.status}</p>;
+  const statusName: Record<string, string> = { PENDING: "Đang giữ", CONFIRMED: "Đã xác nhận", CANCELLED: "Đã hủy" };
+  return <p>Lượt đặt #{data.id} · Buổi học #{data.classSessionId} · Ghế #{data.seatId} · {statusName[data.status] ?? "Chưa xác định"}</p>;
 }

@@ -115,7 +115,7 @@ export async function mockWorkspace(page: Page, role: Role, options: Options = {
     if (path === '/attendance/check-in' && method === 'POST') {
       return json({ id: 701, classSessionId: Number(request.postDataJSON().classSessionId), userId: accountId, seatId: seatChoices[0]?.seatId ?? 901, seatNumber: 1, status: 'PRESENT', checkedInAt: new Date().toISOString(), studentName: 'Demo Student' }, 201);
     }
-    if (path === '/class-sessions/501/qr' && method === 'POST') return json({ classSessionId: 501, token: 'E2E-QR-TOKEN', expiresAt: new Date(Date.now() + 120_000).toISOString() });
+    if (path === '/class-sessions/501/qr' && method === 'POST') return json({ classSessionId: 501, token: 'E2E-QR-TOKEN', manualCode: 'E2E-MANUAL', expiresAt: new Date(Date.now() + 120_000).toISOString() });
     if (path === '/classroom-reservations/with-session' && method === 'POST') {
       const body = request.postDataJSON();
       const id = nextReservationId++;

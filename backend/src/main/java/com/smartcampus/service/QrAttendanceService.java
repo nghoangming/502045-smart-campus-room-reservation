@@ -7,6 +7,7 @@ import com.smartcampus.controller.QrAttendanceController.CorrectionRequest;
 import com.smartcampus.controller.QrAttendanceController.QrResponse;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -31,8 +32,8 @@ public class QrAttendanceService {
     public QrResponse generate(Long sessionId, Long teacherId) {
         permission(teacherId, "TEACHER", "MANAGE_ATTENDANCE");
         DbSessionIdentity.set(jdbc, teacherId, "TEACHER");
-        return jdbc.queryForObject("SELECT class_session_id,manual_code,expires_at FROM issue_checkin_challenge(?,?)",
-                (rs,n) -> new QrResponse(rs.getLong(1),rs.getString(2),rs.getObject(3,OffsetDateTime.class)),
+        return jdbc.queryForObject("SELECT class_session_id,qr_token::text,manual_code,expires_at FROM issue_checkin_challenge(?,?)",
+                (rs,n) -> new QrResponse(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getObject(4,OffsetDateTime.class)),
                 sessionId,teacherId);
     }
 
@@ -41,9 +42,12 @@ public class QrAttendanceService {
         permission(studentId, "STUDENT", "CHECK_IN_QR");
         if (request.classSessionId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cần mã buổi học để điểm danh.");
+        String method = request.method().trim().toUpperCase(Locale.ROOT);
+        if (!method.equals("QR") && !method.equals("MANUAL_CODE"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Phương thức điểm danh không hợp lệ.");
         DbSessionIdentity.set(jdbc, studentId, "STUDENT");
-        Long checkinId = jdbc.queryForObject("SELECT submit_class_checkin(?,?,'MANUAL_CODE',?)", Long.class,
-                request.classSessionId(),studentId,request.qrCode().trim());
+        Long checkinId = jdbc.queryForObject("SELECT submit_class_checkin(?,?,?,?)", Long.class,
+                request.classSessionId(),studentId,method,request.code().trim());
         return jdbc.queryForObject("""
             SELECT a.attendance_id,a.class_session_id,a.user_id,sr.seat_id,s.seat_number,
                    a.attendance_status,a.check_in_at,u.full_name

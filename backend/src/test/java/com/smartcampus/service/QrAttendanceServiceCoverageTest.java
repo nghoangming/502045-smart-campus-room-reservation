@@ -31,10 +31,10 @@ class QrAttendanceServiceCoverageTest {
 
     @Test void rejectsCheckInWithoutPermissionOrSession() {
         assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.checkIn(new CheckInRequest("CODE", 5L), 3L)).getStatusCode());
+                () -> service.checkIn(new CheckInRequest("CODE", "QR", 5L), 3L)).getStatusCode());
         when(jdbc.queryForObject(contains("FROM user_roles"), eq(Integer.class), eq(3L), eq("STUDENT"), eq("CHECK_IN_QR"))).thenReturn(1);
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
-                () -> service.checkIn(new CheckInRequest("CODE", null), 3L)).getStatusCode());
+                () -> service.checkIn(new CheckInRequest("CODE", "MANUAL_CODE", null), 3L)).getStatusCode());
     }
 
     @Test void teacherMayOnlyListOwnSession() {

@@ -40,7 +40,7 @@ test('student books and cancels a study room through the live backend', async ({
   await page.getByLabel('Kết thúc').fill('09:00');
   await page.getByRole('button', { name: /Đặt phòng C\d{3}/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Xác nhận' }).click();
-  await expect(page.getByText('Đã gửi yêu cầu đặt phòng tự học.')).toBeVisible();
+  await expect(page.getByText('Đã đặt phòng tự học thành công.')).toBeVisible();
   await page.getByRole('button', { name: 'Hủy lịch đặt' }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Xác nhận' }).click();
   await expect(page.getByText('Đã hủy lịch đặt phòng tự học.')).toBeVisible();

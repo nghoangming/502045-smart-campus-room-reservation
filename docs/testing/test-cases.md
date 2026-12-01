@@ -36,7 +36,7 @@ Mã case dùng để truy vết; file spec chứa bước thực hiện và asse
 | BOOK-01 | Sinh viên tạo rồi hủy booking tự học | Tạo được booking và hủy thành công | `reservations/reservations.spec.ts` | PASS |
 | BOOK-02 | Đặt phòng trùng giờ và khung giờ liền kề | Trùng bị từ chối; liền kề được chấp nhận | `reservations/reservations.spec.ts` | PASS |
 | BOOK-03 | Gửi thời gian hoặc payload sai | Trả lỗi validation | `reservations/reservations.spec.ts` | PASS |
-| BOOK-04 | Admin duyệt booking tự học mới | Booking chuyển trạng thái đúng | `reservations/study-approval.spec.ts` | PASS |
+| BOOK-04 | Sinh viên đặt phòng tự học ở khung giờ còn trống | Booking được xác nhận tự động | `reservations/study-auto-confirm.spec.ts` | NOT RUN |
 | BOOK-05 | Teacher tạo booking kèm session, admin duyệt booking; tạo booking khác để từ chối | Session được tạo cùng yêu cầu; booking đổi sang CONFIRMED/REJECTED đúng | `class-sessions/booking-approval.spec.ts` | PASS |
 | RACE-01 | Hai sinh viên cùng đặt phòng/cùng giờ | Chính xác một request thành công | `reservations/reservations.spec.ts` | PASS |
 | RACE-02 | Hai sinh viên cùng giữ một ghế/session | Chính xác một request thành công | `seats/seat-concurrency.spec.ts` | PASS |

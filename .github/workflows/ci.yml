@@ -117,6 +117,9 @@ jobs:
             sleep 2
           done
           echo "Backend không khởi động được"; cat backend.log; exit 1
+      - name: Cài API test dependencies
+        working-directory: tests
+        run: npm ci
       - name: Tạo fixture QR và buổi học đã kết thúc
         working-directory: tests
         run: bash scripts/provision-attendance-fixtures.sh
@@ -125,9 +128,7 @@ jobs:
         env:
           API_URL: http://localhost:8080
           SKIP_WEB_SERVER: "true"
-        run: |
-          npm ci
-          npx playwright test --project=api
+        run: npx playwright test --project=api
       - name: Cài frontend và Chromium cho E2E với backend thật
         run: |
           npm --prefix frontend ci

@@ -17,7 +17,7 @@ test.describe('Luồng nghiệp vụ trên giao diện', () => {
     await page.getByLabel('Kết thúc').fill('09:00');
     await page.getByRole('button', { name: /Đặt phòng C301/ }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Xác nhận' }).click();
-    await expect(page.getByText('Đã gửi yêu cầu đặt phòng tự học.')).toBeVisible();
+    await expect(page.getByText('Đã đặt phòng tự học thành công.')).toBeVisible();
     await page.getByRole('button', { name: 'Hủy lịch đặt' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Xác nhận' }).click();
     await expect(page.getByText('Đã hủy lịch đặt phòng tự học.')).toBeVisible();
@@ -38,12 +38,12 @@ test.describe('Luồng nghiệp vụ trên giao diện', () => {
     await expect(page.getByText('Đã hủy lượt đặt ghế.')).toBeVisible();
   });
 
-  test('sinh viên check-in bằng mã QR nhập thủ công', async ({ page }) => {
+  test('sinh viên check-in bằng mã thủ công dự phòng', async ({ page }) => {
     await loginWorkspace(page, 'STUDENT', { seatReserved: true });
     await page.getByRole('navigation').getByRole('button', { name: 'Check-in QR' }).click();
-    await page.getByLabel('Mã QR / mã nhập thủ công').fill('E2E-QR-TOKEN');
-    await page.getByRole('button', { name: 'Xác nhận check-in' }).click();
-    await expect(page.getByText(/Đã điểm danh thành công lúc/)).toBeVisible();
+    await page.getByLabel('Không quét được? Nhập mã thủ công').fill('E2E-MANUAL');
+    await page.getByRole('button', { name: 'Xác nhận mã thủ công' }).click();
+    await expect(page.getByText(/Mã thủ công hợp lệ\. Đã điểm danh thành công lúc/)).toBeVisible();
   });
 
   test('camera bị chặn hiển thị hướng dẫn quyền truy cập', async ({ page }) => {
@@ -62,7 +62,7 @@ test.describe('Luồng nghiệp vụ trên giao diện', () => {
     await expect(page.getByRole('dialog', { name: 'Quét mã QR' })).toBeHidden();
   });
 
-  test('camera mô phỏng quét QR và tự điền mã', async ({ page, context }) => {
+  test('camera mô phỏng quét QR và tự xác nhận điểm danh', async ({ page, context }) => {
     await loginWorkspace(page, 'TEACHER');
     await page.getByRole('navigation').getByRole('button', { name: 'Điểm danh' }).click();
     await page.getByRole('button', { name: 'Tạo mã QR' }).click();
@@ -83,8 +83,11 @@ test.describe('Luồng nghiệp vụ trên giao diện', () => {
     }, qrImage);
     await loginWorkspace(student, 'STUDENT', { seatReserved: true });
     await student.getByRole('navigation').getByRole('button', { name: 'Check-in QR' }).click();
+    const checkinRequestPromise = student.waitForRequest(request => request.url().includes('/attendance/check-in') && request.method() === 'POST');
     await student.getByRole('button', { name: 'Mở camera quét QR' }).click();
-    await expect(student.getByLabel('Mã QR / mã nhập thủ công')).toHaveValue('E2E-QR-TOKEN', { timeout: 10000 });
+    const checkinRequest = await checkinRequestPromise;
+    expect(checkinRequest.postDataJSON()).toMatchObject({ code: 'E2E-QR-TOKEN', method: 'QR' });
+    await expect(student.getByRole('status').filter({ hasText: 'Quét QR thành công' })).toBeVisible();
     await expect(student.getByRole('dialog', { name: 'Quét mã QR' })).toBeHidden();
   });
 
@@ -97,7 +100,7 @@ test.describe('Luồng nghiệp vụ trên giao diện', () => {
     await page.getByLabel('Phòng phù hợp (1)').selectOption('2');
     await page.getByRole('button', { name: 'Gửi yêu cầu' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Xác nhận' }).click();
-    await expect(page.getByText('Đã tạo lịch phòng và buổi học qua API.')).toBeVisible();
+    await expect(page.getByText('Đã gửi yêu cầu đặt phòng và tạo buổi học. Quản trị viên sẽ xem xét yêu cầu.')).toBeVisible();
   });
 
   test('giảng viên tạo mã QR trong cửa sổ điểm danh', async ({ page }) => {
@@ -106,7 +109,7 @@ test.describe('Luồng nghiệp vụ trên giao diện', () => {
     const generate = page.getByRole('button', { name: 'Tạo mã QR' });
     await expect(generate).toBeEnabled();
     await generate.click();
-    await expect(page.getByText('E2E-QR-TOKEN')).toBeVisible();
+    await expect(page.getByText('E2E-MANUAL')).toBeVisible();
   });
 
   test('giảng viên gửi báo cáo sự cố', async ({ page }) => {
@@ -126,7 +129,7 @@ test.describe('Luồng nghiệp vụ trên giao diện', () => {
     await row.getByRole('button', { name: 'Kiểm tra' }).click();
     await page.getByRole('button', { name: 'Duyệt yêu cầu', exact: true }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Xác nhận' }).click();
-    await expect(page.getByText('Đã duyệt yêu cầu #78 trên backend.')).toBeVisible();
+    await expect(page.getByText('Yêu cầu #78 đã được duyệt.')).toBeVisible();
   });
 
   test('admin không thể duyệt yêu cầu đã tới giờ bắt đầu', async ({ page }) => {

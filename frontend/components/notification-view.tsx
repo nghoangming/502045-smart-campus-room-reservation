@@ -7,22 +7,50 @@ import { campusApi } from "@/lib/campus-api";
 import type { ApiNotification } from "@/lib/campus-api";
 import { viDate, viTime } from "@/lib/workspace-types";
 
-const incidentStatusText: Record<string, string> = {
-  OPEN: "Mới",
-  IN_PROGRESS: "Đang xử lý",
-  RESOLVED: "Đã xử lý",
-  REJECTED: "Từ chối",
-};
-
 function notificationCopy(item: ApiNotification) {
+  if (item.type === "BOOKING") {
+    const status = item.message.match(/\b(CONFIRMED|REJECTED|CANCELLED|PENDING)\b/)?.[1];
+    if (status) {
+      const copy: Record<string, string> = {
+        CONFIRMED: "Yêu cầu đặt phòng của bạn đã được duyệt.",
+        REJECTED: "Yêu cầu đặt phòng của bạn đã bị từ chối.",
+        CANCELLED: "Lịch đặt phòng của bạn đã được hủy.",
+        PENDING: "Yêu cầu đặt phòng của bạn đang chờ được xem xét.",
+      };
+      return { title: "Cập nhật yêu cầu đặt phòng", message: copy[status] };
+    }
+    return {
+      title: item.title.replace(/\bAdmin\b/g, "Quản trị viên"),
+      message: item.message.replace(/\bAdmin\b/g, "Quản trị viên"),
+    };
+  }
+  if (item.type === "ABSENCE") {
+    const status = item.message.match(/\b(APPROVED|REJECTED|CANCELLED|PENDING)\b/)?.[1];
+    if (status) {
+      const copy: Record<string, string> = {
+        APPROVED: "Yêu cầu báo vắng của bạn đã được duyệt.",
+        REJECTED: "Yêu cầu báo vắng của bạn đã bị từ chối.",
+        CANCELLED: "Yêu cầu báo vắng của bạn đã được hủy.",
+        PENDING: "Yêu cầu báo vắng của bạn đang chờ được xem xét.",
+      };
+      return { title: "Cập nhật yêu cầu báo vắng", message: copy[status] };
+    }
+    return {
+      title: item.title.replace(/\bAdmin\b/g, "Quản trị viên"),
+      message: item.message.replace(/\bAdmin\b/g, "Quản trị viên"),
+    };
+  }
   if (item.type !== "INCIDENT") return { title: item.title, message: item.message };
-  // Existing notification rows may contain mojibake; the status code stays ASCII.
   const status = item.message.match(/\b(IN_PROGRESS|RESOLVED|REJECTED|OPEN)\b/)?.[1];
+  const copy: Record<string, string> = {
+    IN_PROGRESS: "Báo cáo sự cố của bạn đang được xử lý.",
+    RESOLVED: "Báo cáo sự cố của bạn đã được xử lý.",
+    REJECTED: "Báo cáo sự cố của bạn đã bị từ chối.",
+    OPEN: "Báo cáo sự cố của bạn đã được tiếp nhận.",
+  };
   return {
     title: "Cập nhật báo cáo sự cố",
-    message: status
-      ? `Báo cáo sự cố đã chuyển sang trạng thái “${incidentStatusText[status]}”.`
-      : "Trạng thái báo cáo sự cố đã được cập nhật.",
+    message: status ? copy[status] : "Báo cáo sự cố của bạn đã được cập nhật.",
   };
 }
 

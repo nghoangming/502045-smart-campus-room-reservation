@@ -55,6 +55,12 @@ public class Booking {
                 "PENDING", OffsetDateTime.now());
     }
 
+    public static Booking createConfirmed(Long userId, Long roomId,
+                                          OffsetDateTime startTime, OffsetDateTime endTime) {
+        return new Booking(userId, roomId, startTime, endTime,
+                "CONFIRMED", OffsetDateTime.now());
+    }
+
     public void cancel() {
         this.status = "CANCELLED";
     }

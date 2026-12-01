@@ -2,7 +2,7 @@ openapi: "3.1.0"
 info:
   title: "Smart Campus API"
   version: "2.1.0"
-  description: "Contract for the Spring Boot backend and migrations 001-026. x-implementation-status distinguishes implemented operations from retained future ideas. Except public operations, requests require Bearer JWT. Student timetable is scoped by faculty, not individual course enrollment."
+  description: "Contract for the Spring Boot backend and migrations 001-029. x-implementation-status distinguishes implemented operations from retained future ideas. Protected API operations use Bearer JWT; refresh and logout use the HttpOnly refresh cookie with a same-origin request marker. Student timetable is scoped by faculty, not individual course enrollment."
 servers:
   - url: "http://localhost:8080/api/v1"
 security:
@@ -44,7 +44,7 @@ paths:
         - "Authentication"
       summary: "Login with verified email and password"
       x-implementation-status: "implemented"
-      description: "JWT expires after one hour."
+      description: "Issues a 15-minute access JWT and sets an HttpOnly refresh-token cookie. Five consecutive failures within 15 minutes lock that email identifier for 15 minutes."
       security: []
       requestBody:
         required: true
@@ -55,6 +55,11 @@ paths:
       responses:
         "200":
           description: "Success"
+          headers:
+            Set-Cookie:
+              description: "HttpOnly, SameSite=Strict refresh token; Secure is enabled for HTTPS deployments."
+              schema:
+                type: "string"
           content:
             "application/json":
               schema:
@@ -67,6 +72,17 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: "Authentication required"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: "Too many consecutive login failures"
+          headers:
+            Retry-After:
+              description: "Seconds until the login lock expires."
+              schema:
+                type: "integer"
           content:
             "application/json":
               schema:
@@ -1546,7 +1562,7 @@ paths:
         - "Reservations"
       summary: "Create study-room reservation (STUDENT)"
       x-implementation-status: "implemented"
-      description: "Overlapping room or owner bookings return 409."
+      description: "A conflict-free reservation is confirmed immediately. Overlapping room or owner bookings return 409."
       requestBody:
         required: true
         content:
@@ -1685,7 +1701,7 @@ paths:
         - "Reservations"
       summary: "approve reservation"
       x-implementation-status: "implemented"
-      description: "Admin only."
+      description: "Admin only; only a pending reservation can be approved. New conflict-free student study-room reservations are confirmed at creation."
       parameters:
         - name: "id"
           in: "path"
@@ -1736,7 +1752,7 @@ paths:
         - "Reservations"
       summary: "reject reservation"
       x-implementation-status: "implemented"
-      description: "Admin only."
+      description: "Admin only; only a pending reservation can be rejected. New conflict-free student study-room reservations are confirmed at creation."
       parameters:
         - name: "id"
           in: "path"
@@ -2845,13 +2861,32 @@ paths:
   /auth/logout:
     post:
       tags:
-        - "Planned"
-      summary: "Server-side token revocation; currently clients discard JWT"
-      x-implementation-status: "planned"
-      description: "Not exposed by the current backend. Server-side token revocation; currently clients discard JWT"
+        - "Authentication"
+      summary: "Revoke the current refresh session"
+      x-implementation-status: "implemented"
+      description: "Revokes the session belonging to the refresh cookie and clears that cookie. The same-origin marker header is required for CSRF protection."
+      security: []
+      parameters:
+        - in: "cookie"
+          name: "SC_REFRESH_TOKEN"
+          required: false
+          schema:
+            type: "string"
+        - in: "header"
+          name: "X-Auth-Request"
+          required: true
+          schema:
+            type: "string"
+            const: "1"
       responses:
-        "404":
-          description: "No matching backend endpoint"
+        "204":
+          description: "Session revoked and cookie cleared"
+        "403":
+          description: "Missing same-origin request marker"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /auth/me:
     get:
       tags:
@@ -2865,13 +2900,53 @@ paths:
   /auth/refresh:
     post:
       tags:
-        - "Planned"
-      summary: "Refresh tokens are not issued by current backend"
-      x-implementation-status: "planned"
-      description: "Not exposed by the current backend. Refresh tokens are not issued by current backend"
+        - "Authentication"
+      summary: "Rotate the refresh token and issue a new access token"
+      x-implementation-status: "implemented"
+      description: "Requires the HttpOnly refresh cookie and same-origin marker. Each refresh token is one-use; a concurrent retry is briefly allowed to settle, while later reuse revokes the session. Sessions expire after 7 days idle or 30 days absolute."
+      security: []
+      parameters:
+        - in: "cookie"
+          name: "SC_REFRESH_TOKEN"
+          required: true
+          schema:
+            type: "string"
+        - in: "header"
+          name: "X-Auth-Request"
+          required: true
+          schema:
+            type: "string"
+            const: "1"
       responses:
-        "404":
-          description: "No matching backend endpoint"
+        "200":
+          description: "Access token issued and refresh cookie rotated"
+          headers:
+            Set-Cookie:
+              description: "Replacement HttpOnly refresh token cookie."
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/RefreshResponse"
+        "401":
+          description: "Refresh token missing, expired, revoked, or reused"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Missing same-origin request marker"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "A concurrent refresh is still settling; retry shortly"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /auth/change-password:
     post:
       tags:
@@ -3003,6 +3078,21 @@ components:
         - "name"
         - "email"
         - "roles"
+    RefreshResponse:
+      type: "object"
+      properties:
+        accessToken:
+          type: "string"
+        expiresAt:
+          type: "string"
+          format: "date-time"
+        id:
+          type: "integer"
+          format: "int64"
+      required:
+        - "accessToken"
+        - "expiresAt"
+        - "id"
     ActivateRequest:
       type: "object"
       properties:

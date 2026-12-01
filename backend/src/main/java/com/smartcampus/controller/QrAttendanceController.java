@@ -14,8 +14,8 @@ public class QrAttendanceController {
     private final QrAttendanceService service;
     public QrAttendanceController(QrAttendanceService service) { this.service = service; }
 
-    public record QrResponse(Long classSessionId, String token, OffsetDateTime expiresAt) { }
-    public record CheckInRequest(@NotBlank String qrCode, Long classSessionId) { }
+    public record QrResponse(Long classSessionId, String token, String manualCode, OffsetDateTime expiresAt) { }
+    public record CheckInRequest(@NotBlank String code, @NotBlank String method, Long classSessionId) { }
     public record CorrectionRequest(@NotBlank String status, @NotBlank String reason) { }
     public record FinalizeResponse(Long classSessionId, int markedAbsent) { }
     public record AttendanceResponse(Long id, Long classSessionId, Long userId, Long seatId,

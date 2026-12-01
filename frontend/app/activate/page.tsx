@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { apiErrorMessage, fetchWithUiNetworkError } from "@/lib/api-error-copy";
 
 export default function ActivatePage() {
   const token = useSyncExternalStore(() => () => {},
@@ -13,8 +14,8 @@ export default function ActivatePage() {
   const activate = async (event: React.FormEvent) => {
     event.preventDefault(); setBusy(true); setMessage("");
     try {
-      const response = await fetch("/api/v1/auth/activate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, password }) });
-      if (!response.ok) { const body = await response.json().catch(() => null) as { message?: string } | null; throw new Error(body?.message ?? "Không thể kích hoạt tài khoản."); }
+      const response = await fetchWithUiNetworkError("/api/v1/auth/activate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, password }) });
+      if (!response.ok) { const body = await response.json().catch(() => null) as { message?: string } | null; throw new Error(apiErrorMessage(response.status, body?.message, "/auth/activate")); }
       setDone(true); setMessage("Tài khoản đã được kích hoạt. Bạn có thể đăng nhập.");
     } catch (reason) { setMessage(reason instanceof Error ? reason.message : "Không thể kích hoạt tài khoản."); }
     finally { setBusy(false); }
