@@ -100,7 +100,7 @@ test.describe('Luồng nghiệp vụ trên giao diện', () => {
     await page.getByLabel('Phòng phù hợp (1)').selectOption('2');
     await page.getByRole('button', { name: 'Gửi yêu cầu' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Xác nhận' }).click();
-    await expect(page.getByText('Đã tạo lịch phòng và buổi học qua API.')).toBeVisible();
+    await expect(page.getByText('Đã gửi yêu cầu đặt phòng và tạo buổi học. Quản trị viên sẽ xem xét yêu cầu.')).toBeVisible();
   });
 
   test('giảng viên tạo mã QR trong cửa sổ điểm danh', async ({ page }) => {
@@ -129,7 +129,7 @@ test.describe('Luồng nghiệp vụ trên giao diện', () => {
     await row.getByRole('button', { name: 'Kiểm tra' }).click();
     await page.getByRole('button', { name: 'Duyệt yêu cầu', exact: true }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Xác nhận' }).click();
-    await expect(page.getByText('Đã duyệt yêu cầu #78 trên backend.')).toBeVisible();
+    await expect(page.getByText('Yêu cầu #78 đã được duyệt.')).toBeVisible();
   });
 
   test('admin không thể duyệt yêu cầu đã tới giờ bắt đầu', async ({ page }) => {
