@@ -1,68 +1,25 @@
-smart-campus/
-├── .github/
-│   ├── workflows/ci.yml
-│   └── PULL_REQUEST_TEMPLATE.md
-├── docs/
-│   ├── requirements/
-│   │   ├── SRS.md
-│   │   └── backlog.md
-│   ├── modelling/
-│   │   ├── modelling.md
-│   │   ├── use-case.md
-│   │   ├── class-diagram.md
-│   │   └── sequence-diagrams/
-│   │       ├── booking.md
-│   │       └── seat-booking.md
-│   ├── architecture/
-│   │   ├── architecture.md
-│   │   └── openapi.yaml
-│   ├── database/
-│   │   ├── erd.md
-│   │   └── rbac.md
-│   └── testing/
-│       ├── test-plan.md
-│       ├── test-cases.md
-│       └── coverage.md
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── assets/
-│       ├── components/
-│       ├── hooks/
-│       ├── layouts/
-│       ├── pages/
-│       ├── services/
-│       ├── types/
-│       ├── utils/
-│       ├── router/
-│       ├── App.tsx
-│       └── main.tsx
+502045-smart-campus-room-reservation/
+├── .github/workflows/ci.yml
 ├── backend/
-│   ├── src/main/java/com/smartcampus/
-│   │   ├── config/
-│   │   ├── controller/
-│   │   ├── dto/
-│   │   ├── entity/
-│   │   ├── exception/
-│   │   ├── repository/
-│   │   ├── security/
-│   │   ├── service/
-│   │   └── SmartCampusApplication.java
-│   ├── src/main/resources/application.yml
+│   ├── src/main/java/com/smartcampus/{auth,config,controller,dto,entity,exception,repository,security,service}/
+│   ├── src/main/resources/application.properties
 │   ├── src/test/java/com/smartcampus/
 │   └── pom.xml
 ├── database/
-│   ├── migrations/
-│   └── seeds/
-├── tests/
-│   ├── api/
-│   ├── e2e/
-│   ├── fixtures/
-│   ├── helpers/
-│   └── playwright.config.ts
-├── infra/docker/
+│   ├── migrations/001–029
+│   ├── tests/unit/
+│   ├── init-db.sh
+│   └── README.md
+├── docs/
+│   ├── requirements/{SRS.md,backlog.md}
+│   ├── modelling/{activity-diagram,class-diagram,use-case,sequence-diagrams}/
+│   ├── architecture/{architecture.md,openapi-spec.yaml}
+│   ├── database/{ERD/erd.md,RBAC/rbac.md}
+│   └── testing/{test-plan.md,test-cases.md,coverage.md,rbac-review.md}
+├── frontend/{app,components,lib,public,tests/unit}/
+├── tests/{api,e2e,e2e-live,fixtures,helpers,scripts}/
 ├── docker-compose.yml
 ├── .env.example
-├── .gitignore
 ├── README.md
+├── REPO_TREE.txt
 └── TEAM_STRUCTURE.md

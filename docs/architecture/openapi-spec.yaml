@@ -851,6 +851,29 @@ paths:
         "403": { description: "Admin role required" }
         "404": { description: "Room not found" }
         "409": { description: "Room has protected dependent records" }
+  /rooms/{id}/capacity:
+    get:
+      tags:
+        - "Rooms"
+      summary: "Get installed and usable seat counts for a room"
+      x-implementation-status: "implemented"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            format: "int64"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/RoomCapacity"
+        "401": { description: "Authentication required" }
+        "403": { description: "VIEW_ROOMS permission required" }
+        "404": { description: "Room not found" }
   /rooms/{id}/schedule:
     get:
       tags:
@@ -1841,7 +1864,7 @@ paths:
             "application/json":
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-  /class-sessions/{sessionId}/seats:
+  /class-sessions/{classSessionId}/seats:
     get:
       tags:
         - "Seats"
@@ -1849,7 +1872,7 @@ paths:
       x-implementation-status: "implemented"
       description: "Read-only seat status remains available after a class session ends so teachers can review the historical class layout. Students can book or cancel seats only before the end time."
       parameters:
-        - name: "sessionId"
+        - name: "classSessionId"
           in: "path"
           required: true
           schema:
@@ -1938,6 +1961,54 @@ paths:
             "application/json":
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /seat-reservations/hold:
+    post:
+      tags:
+        - "Seats"
+      summary: "Hold a seat for two minutes"
+      x-implementation-status: "implemented"
+      description: "Student only; the hold expires after two minutes unless confirmed."
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/SeatReservationRequest"
+      responses:
+        "201":
+          description: "Hold created"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SeatHold"
+        "400": { description: "Invalid request" }
+        "401": { description: "Authentication required" }
+        "403": { description: "Student role required" }
+        "409": { description: "Seat or time conflict" }
+  /seat-reservations/{id}/confirm:
+    patch:
+      tags:
+        - "Seats"
+      summary: "Confirm an active seat hold"
+      x-implementation-status: "implemented"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            format: "int64"
+      responses:
+        "200":
+          description: "Hold confirmed"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SeatReservation"
+        "401": { description: "Authentication required" }
+        "403": { description: "Student role required" }
+        "404": { description: "Hold not found" }
+        "409": { description: "Hold expired or session ended" }
   /seat-reservations/mine:
     get:
       tags:
@@ -1971,6 +2042,23 @@ paths:
             "application/json":
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /seat-reservations/mine/holds:
+    get:
+      tags:
+        - "Seats"
+      summary: "List the student's active seat holds"
+      x-implementation-status: "implemented"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/SeatHold"
+        "401": { description: "Authentication required" }
+        "403": { description: "Student role required" }
   /seat-reservations/{id}:
     get:
       tags:
@@ -2066,13 +2154,37 @@ paths:
             "application/json":
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /class-sessions/{id}/attendance/finalize:
+    post:
+      tags:
+        - "Attendance"
+      summary: "Finalize attendance after check-in closes"
+      x-implementation-status: "implemented"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            format: "int64"
+      responses:
+        "200":
+          description: "Attendance finalized"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/FinalizeAttendanceResponse"
+        "401": { description: "Authentication required" }
+        "403": { description: "Teacher permission required" }
+        "404": { description: "Class session not found" }
+        "409": { description: "Check-in window is still open" }
   /class-sessions/{id}/qr:
     post:
       tags:
         - "Attendance"
-      summary: "Teacher issues two-minute QR or manual challenge"
+      summary: "Teacher issues a QR challenge and manual fallback code"
       x-implementation-status: "implemented"
-      description: "Available from minute 5 through minute 20 after approved class start."
+      description: "Available from minute 5 until before the earlier of minute 20 or the class session end."
       parameters:
         - name: "id"
           in: "path"
@@ -2234,6 +2346,53 @@ paths:
             "application/json":
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /attendance/mine/details:
+    get:
+      tags:
+        - "Attendance"
+      summary: "List the student's attendance details"
+      x-implementation-status: "implemented"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/Attendance"
+        "401": { description: "Authentication required" }
+        "403": { description: "VIEW_OWN_ATTENDANCE permission required" }
+  /attendance/{id}/status:
+    patch:
+      tags:
+        - "Attendance"
+      summary: "Correct an attendance status with a reason"
+      x-implementation-status: "implemented"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            format: "int64"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/AttendanceCorrection"
+      responses:
+        "200":
+          description: "Attendance updated"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Attendance"
+        "400": { description: "Invalid status or missing reason" }
+        "401": { description: "Authentication required" }
+        "403": { description: "Teacher permission required" }
+        "404": { description: "Attendance not found" }
   /attendance/{id}:
     delete:
       tags:
@@ -2613,6 +2772,30 @@ paths:
         "404":
           description: "No matching backend endpoint"
   /resources/rooms/{roomId}:
+    get:
+      tags:
+        - "Resources"
+      summary: "List resources assigned to a room"
+      x-implementation-status: "implemented"
+      parameters:
+        - name: "roomId"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            format: "int64"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/Resource"
+        "401": { description: "Authentication required" }
+        "403": { description: "VIEW_RESOURCES permission required" }
+        "404": { description: "Room not found" }
     post:
       tags:
         - "Resources"
@@ -3474,6 +3657,17 @@ components:
             - "UNAVAILABLE"
             - "MAINTENANCE"
             - "DISABLED"
+    RoomCapacity:
+      type: "object"
+      properties:
+        roomId:
+          type: "integer"
+          format: "int64"
+        installedSeats:
+          type: "integer"
+        usableSeats:
+          type: "integer"
+      required: ["roomId", "installedSeats", "usableSeats"]
     SeatReservationRequest:
       type: "object"
       properties:
@@ -3486,6 +3680,21 @@ components:
       required:
         - "classSessionId"
         - "seatId"
+    SeatHold:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+          format: "int64"
+        classSessionId:
+          type: "integer"
+          format: "int64"
+        seatId:
+          type: "integer"
+          format: "int64"
+        expiresAt:
+          type: "string"
+          format: "date-time"
     SeatReservation:
       type: "object"
       properties:
@@ -3521,20 +3730,44 @@ components:
           format: "int64"
         token:
           type: "string"
+        manualCode:
+          type: "string"
         expiresAt:
           type: "string"
           format: "date-time"
     CheckInRequest:
       type: "object"
       properties:
-        qrCode:
+        code:
           type: "string"
+        method:
+          type: "string"
+          enum: ["QR", "MANUAL_CODE"]
         classSessionId:
           type: "integer"
           format: "int64"
       required:
-        - "qrCode"
+        - "code"
+        - "method"
         - "classSessionId"
+    AttendanceCorrection:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+          enum: ["PRESENT", "LATE", "ABSENT", "EXCUSED"]
+        reason:
+          type: "string"
+      required: ["status", "reason"]
+    FinalizeAttendanceResponse:
+      type: "object"
+      properties:
+        classSessionId:
+          type: "integer"
+          format: "int64"
+        markedAbsent:
+          type: "integer"
+      required: ["classSessionId", "markedAbsent"]
     Attendance:
       type: "object"
       properties:
@@ -3558,6 +3791,7 @@ components:
             - "NOT_CHECKED_IN"
             - "PRESENT"
             - "LATE"
+            - "ABSENT"
             - "EXCUSED"
         checkedInAt:
           type: "string"

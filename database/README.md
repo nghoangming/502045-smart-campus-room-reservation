@@ -2,6 +2,12 @@
 
 Đây là bộ migration tuần tự cho PostgreSQL. Với database trống, chạy `migrations/001` đến `migrations/029` theo tên file. Với database đã có migration trước đó, chỉ chạy các file tiếp theo theo thứ tự; không chạy lại migration đã áp dụng. `004` chứa tài khoản, phòng, thiết bị và booking mẫu có ngày cố định 16/10/2026. BE hiện tại cần migration `024` vì JWT đọc `users.auth_version` và migration `029` để lưu phiên đăng nhập/refresh token.
 
+## Unit tests database
+
+Các SQL unit assertions nằm trong `database/tests/unit/`. Chúng kiểm tra trực tiếp view `room_capacity`, mặc định/giới hạn `workflow_rules` và constraint của auth session/refresh token. Mỗi file tạo fixture trong transaction rồi rollback.
+
+Chạy trên PostgreSQL thử đã áp dụng migrations 001–029. Trên PowerShell, đặt `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` rồi chạy `..\tests\unit\run.ps1` từ thư mục `database`, hoặc `.\database\tests\unit\run.ps1` từ repository root; trên Bash dùng `bash database/tests/unit/run.sh` từ repository root. Không chạy trên production. GitHub Actions có job riêng `database-unit-tests` tạo PostgreSQL tạm, áp dụng migrations và chạy cả ba bộ.
+
 ## Chức năng và quy tắc dữ liệu
 
 - Phòng: trigger lấy tiền tố mã phòng, `A → LAB` (thực hành), `B → THEORY` (lý thuyết), `C → SELF_STUDY` (tự học). Giá trị cuối lưu ở `rooms.type`. Trigger booking chỉ cho giảng viên đặt LAB/THEORY và sinh viên đặt SELF_STUDY.

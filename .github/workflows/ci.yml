@@ -21,7 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run lint --if-present
       - run: npm run build --if-present
-      - run: npm test --if-present
+      - run: npm test
 
   backend:
     runs-on: ubuntu-latest
@@ -43,6 +43,43 @@ jobs:
           path: |
             backend/target/site/jacoco
             backend/target/surefire-reports
+
+  database-unit-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: smart_campus_db_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: db-unit-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d smart_campus_db_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGDATABASE: smart_campus_db_test
+      PGUSER: postgres
+      PGPASSWORD: db-unit-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Tạo schema từ migrations
+        run: |
+          for migration in database/migrations/[0-9][0-9][0-9]_*.sql; do
+            echo "Applying $migration"
+            psql -X -v ON_ERROR_STOP=1 -f "$migration" > /dev/null
+          done
+      - name: Chạy unit tests database
+        run: bash database/tests/unit/run.sh
 
   # Test API: bật backend thật rồi chạy Playwright project "api"
   api-tests:

@@ -1,6 +1,6 @@
-# Tests (Playwright)
+# Tests (unit, API và E2E)
 
-Bộ API/E2E test cho Smart Campus. Khi chạy tại máy, API tests dùng database đã được cấu hình và chỉ tạo dữ liệu nghiệp vụ cần cho các flow kiểm thử. GitHub Actions dùng PostgreSQL tạm riêng và tạo schema từ các migration trong repository.
+Frontend unit tests nằm trong `frontend/tests/unit` và chạy bằng `npm test` từ thư mục `frontend`. Backend unit tests dùng JUnit trong `backend/src/test`. Database unit tests là các SQL assertion trong `database/tests/unit`; Playwright API/E2E tests được mô tả ở phần dưới. Khi chạy API suite tại máy, cần database kiểm thử riêng. GitHub Actions tạo PostgreSQL tạm từ migrations trong repository.
 
 ## Yêu cầu
 
@@ -28,6 +28,21 @@ npx playwright test --project=e2e-live
 npm run report
 ```
 
+`npm test` ở đây chạy các script Playwright trong thư mục `tests`; để chạy Frontend unit tests, mở terminal riêng:
+
+```powershell
+cd frontend
+npm test
+```
+
+Database unit tests chạy trên PostgreSQL thử đã áp dụng migrations 001–029. Lệnh PowerShell sau dùng các biến kết nối `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` đã đặt trong môi trường:
+
+```powershell
+.\database\tests\unit\run.ps1
+```
+
+Mỗi SQL unit test chạy trong transaction rồi rollback fixture. Không chạy trên production. GitHub Actions chạy chúng trong job `database-unit-tests` với PostgreSQL riêng.
+
 `test:api` chạy trước `api-setup`, kiểm tra đăng nhập admin và dữ liệu phòng bắt buộc bằng GET. Nó không migrate schema. Trước khi chạy API suite, provision fixture QR/session:
 
 ```powershell
@@ -54,6 +69,8 @@ Script cần `psql`, test DB và tài khoản demo/room types đã có. Script c
 
 ## Cấu trúc
 
+- `frontend/tests/unit/`: unit tests cho hàm giao diện; hiện kiểm tra thông báo lỗi API.
+- `database/tests/unit/`: SQL assertions cho view, workflow rules và auth-session constraints.
 - `api/`: API contract và workflow tests (auth, phòng/lịch/đặt phòng, duyệt lớp, ghế, QR/điểm danh, CSV/recovery, resources, absences, incidents, notifications).
 - `e2e/`: browser tests cho login, lịch, booking phòng, ghế, QR, incident, notification, duyệt booking và resource CRUD/status.
 - `setup/`: kiểm tra prerequisite chỉ đọc trước API suite.

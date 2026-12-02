@@ -32,6 +32,4 @@ sequenceDiagram
     API-->>UI: Hiển thị xác nhận hoặc lý do không thành công
 ```
 
-![Hình 1. Điểm danh](../../images/07b_sequence_diem_danh.png)
-
-*Hình 1. Sơ đồ minh họa ban đầu; sơ đồ Mermaid phía trên mô tả quy trình quét QR tự xác nhận và mã thủ công dự phòng.*
+Ảnh [07b_sequence_diem_danh.png](../../images/07b_sequence_diem_danh.png) là sơ đồ lịch sử, chưa thể hiện rõ việc quét QR tự gửi xác nhận. Sơ đồ Mermaid phía trên là luồng hiện hành.

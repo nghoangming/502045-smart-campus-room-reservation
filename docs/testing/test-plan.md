@@ -2,9 +2,9 @@
 
 | Trường | Nội dung |
 |---|---|
-| Phiên bản | 1.0 |
-| Ngày cập nhật | 27/11/2026 |
-| Phạm vi | Backend JUnit, Playwright API, Playwright giao diện, CI |
+| Phiên bản | 1.2 |
+| Ngày cập nhật | 01/12/2026 |
+| Phạm vi | Frontend unit, Backend JUnit, Database SQL unit, Playwright API/E2E, CI |
 | Ca kiểm thử | [test-cases.md](test-cases.md) |
 | Hướng dẫn chạy | [tests/README.md](../../tests/README.md) |
 
@@ -16,7 +16,9 @@ Xác minh đăng nhập, phòng/lịch/khả dụng, đặt phòng, ghế, QR/đ
 
 | Cấp kiểm thử | Nội dung | Công cụ | Phụ thuộc |
 |---|---|---|---|
-| Unit/service/controller | Quy tắc nghiệp vụ, nhánh lỗi, phân quyền | JUnit 5, Mockito, JaCoCo | Spring context test dùng H2 trong bộ nhớ |
+| Frontend unit | Ánh xạ lỗi API sang thông báo giao diện | Node.js `node:test`, TypeScript compiler | Node.js 20+ |
+| Backend unit/service/controller | Quy tắc nghiệp vụ, nhánh lỗi, phân quyền | JUnit 5, Mockito, JaCoCo | Spring context test dùng H2 trong bộ nhớ |
+| Database unit | View, giá trị mặc định và constraint PostgreSQL | SQL assertions qua `psql` | PostgreSQL đã áp dụng migrations 001–029 |
 | API integration | Hợp đồng endpoint và workflow trên backend thật | Playwright `api` | Backend, PostgreSQL test, tài khoản, fixture |
 | Browser UI | Login, lịch và workflow ba vai trò | Playwright `e2e`, Chromium | Frontend; request API được mock trong browser |
 | CI | Lint/build frontend, Maven verify, API và browser suite | GitHub Actions | PostgreSQL service và fixture tạm trong runner |
@@ -35,7 +37,7 @@ Browser UI workflow chính dùng mock API. Project `e2e-live` kiểm tra đăng 
 
 **Điều kiện bắt đầu:** đã cài dependency và Chromium; backend/frontend khả dụng ở URL cấu hình; database/tài khoản test hợp lệ; fixture QR vừa được tạo trước API suite.
 
-**Tiêu chí hoàn thành:** Maven verify pass với line coverage ≥60%; API và E2E không có fail/skip trong môi trường đã chuẩn bị; báo cáo Surefire, JaCoCo, Playwright được lưu; CI run trên nhánh/PR pass. Kết quả tại máy không được ghi là CI pass khi chưa có run CI thực tế.
+**Tiêu chí hoàn thành:** Frontend unit, Database unit và Backend JUnit pass; Maven verify có line coverage ≥60%; API và E2E không có fail/skip trong môi trường đã chuẩn bị; CI run trên nhánh/PR pass. Kết quả tại máy không được ghi là CI pass khi chưa có run CI thực tế.
 
 ## 5. Lộ trình và truy vết
 
@@ -54,15 +56,17 @@ Chi tiết thao tác và kết quả mong đợi theo mã case ở [test-cases.m
 
 ## 6. Kết quả tại workspace
 
-| Hạng mục | Kết quả ngày 27/11/2026 | Bằng chứng |
+| Hạng mục | Kết quả xác minh gần nhất tại workspace (01/12/2026) | Bằng chứng |
 |---|---|---|
-| Backend JUnit | 93 pass, 0 fail, 0 skip; Maven verify pass với repackaging bỏ qua do JAR local đang được dùng | `backend/target/surefire-reports/` |
-| Backend coverage | 831/1.337 dòng = 62,15%; gate 60% pass | `backend/target/site/jacoco/index.html`, `jacoco.xml` |
-| API Playwright | 53 pass, 0 fail, 0 skip trên PostgreSQL tạm sau migrations 001–028 và fixture | `tests/playwright-report/` khi chạy API |
+| Frontend unit | 5 pass, 0 fail qua `npm test` | `frontend/tests/unit/api-error-copy.test.ts` |
+| Backend JUnit | 100 pass, 0 fail, 0 skip; Maven verify pass | `backend/target/surefire-reports/` |
+| Backend coverage | 944/1.518 dòng = 62,19%; gate 60% pass | `backend/target/site/jacoco/index.html`, `jacoco.xml` |
+| API Playwright | 53 pass, 0 fail, 0 skip trên PostgreSQL tạm sau migrations 001–029 và fixture | `tests/playwright-report/` khi chạy API |
 | Browser Playwright mock API | 23 pass, 0 fail, 0 skip; gồm camera QR mô phỏng | `tests/playwright-report/` khi chạy E2E |
 | Browser Playwright backend thật | 4 pass, 0 fail, 0 skip; login/booking, incident, resource | `tests/playwright-report/` khi chạy `e2e-live` |
 | Frontend lint/typecheck/build | Pass; production build chạy trên bản sao tạm để tránh xung đột với dev server cổng 3000 | `npm run lint`, `tsc --noEmit`, `next build --webpack` tại máy |
-| GitHub Actions | Run #99: frontend và E2E mock pass; backend thiếu datasource, API thiếu CI secrets. Bản sửa H2 và PostgreSQL service chưa được push/chạy lại | [Run #99](https://github.com/nghoangming/502045-smart-campus-room-reservation/actions/runs/46028751784) |
+| Database unit | 3 SQL unit suites đã được thêm; chưa chạy tại workspace vì không có `psql` và Docker Engine không kết nối được. CI có job PostgreSQL riêng để chạy chúng | `database/tests/unit/`, `.github/workflows/ci.yml` |
+| GitHub Actions | Chưa có run mới xác minh cấu hình CI hiện tại. Run #99 là lịch sử: backend/API thất bại do datasource/CI environment chưa được cấu hình trong workflow khi đó | [Run #99](https://github.com/nghoangming/502045-smart-campus-room-reservation/actions/runs/46028751784) |
 
 Playwright HTML report có thể bị ghi đè bởi lần chạy tiếp theo; lưu artifact riêng cho API/E2E khi cần nộp evidence.
 
@@ -74,11 +78,18 @@ Playwright HTML report có thể bị ghi đè bởi lần chạy tiếp theo; l
 | Browser thật chưa bao phủ ghế và QR | API integration và browser mock đã pass, nhưng ghế/QR chưa có browser test nối backend thật | Mở rộng `e2e-live` với fixture session/ghế/mã QR tươi |
 | Chưa có mailbox test | CSV hợp lệ đã có JUnit; token activation/reset đã được bắt từ email giả và dùng thành công trong JUnit, nhưng SMTP/mailbox thật chưa kiểm tra | Dùng mail catcher hoặc mailbox test trong môi trường tích hợp |
 | Chưa kiểm thử camera vật lý | Ca browser quyền bị chặn và quét QR từ video stream mô phỏng đã pass; thiết bị thật chưa kiểm tra | Chạy manual/device test |
-| Coverage vượt ngưỡng 2,15 điểm | Code mới có thể làm gate fail | Thêm JUnit cho nhánh mới khi triển khai |
+| Database unit chưa có kết quả thực thi tại workspace | Chưa xác nhận các assertion SQL trên PostgreSQL tại máy này | Chạy `..\tests\unit\run.ps1` khi đang ở thư mục `database`, hoặc xem job CI |
+| Coverage vượt ngưỡng 2,19 điểm | Code mới có thể làm gate fail | Thêm test cho nhánh mới khi triển khai |
 
 ## 8. Lệnh chạy
 
 ```powershell
+cd frontend
+npm test
+cd ..
+
+.\database\tests\unit\run.ps1
+
 cd backend
 .\mvnw.cmd verify
 cd ..\tests
@@ -88,4 +99,6 @@ npx playwright test --project=e2e
 npx playwright test --project=e2e-live
 ```
 
-Đặt biến môi trường từ `tests/.env` trước khi chạy backend. [tests/README.md](../../tests/README.md) mô tả cài đặt, cổng và biến môi trường chi tiết.
+Backend cần `DB_URL`, `DB_USER`, `DB_PASSWORD` và `JWT_SECRET` trong môi trường của tiến trình; Spring Boot không tự nạp `tests/.env`. Playwright có thể nạp `tests/.env` cho `API_URL`, `BASE_URL` và tài khoản test. [tests/README.md](../../tests/README.md) mô tả cài đặt, cổng và biến môi trường chi tiết.
+
+Database unit runner cần `psql` và các biến kết nối `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`; chỉ dùng database thử đã áp dụng đủ migrations.

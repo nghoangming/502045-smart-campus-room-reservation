@@ -10,7 +10,7 @@ Backlog này đối chiếu phạm vi yêu cầu với mã nguồn hiện tại.
 | SC-04 | Đặt phòng | Giảng viên yêu cầu phòng lớp học | Yêu cầu chờ quản trị viên duyệt hoặc từ chối; chỉ lịch đã duyệt mới cho phép sinh viên đặt ghế. | Đã có trong mã nguồn |
 | SC-05 | Đặt phòng | Ngăn trùng lịch | Các khoảng thời gian giao nhau không được cùng giữ một phòng; kiểm tra vẫn có hiệu lực khi ghi đồng thời. | Đã có trong mã nguồn |
 | SC-06 | Buổi học | Tạo và quản lý buổi học gắn với yêu cầu phòng | Buổi học gắn phòng, thời gian, học phần và giảng viên; dữ liệu phục vụ lịch giảng dạy. | Đã có trong mã nguồn |
-| SC-07 | Chỗ ngồi | Giữ, xác nhận và hủy chỗ | Chỉ chọn ghế phù hợp; lượt giữ hết hạn sau 2 phút; mỗi sinh viên tối đa một ghế/buổi và không trùng lịch học. | Đã có trong mã nguồn |
+| SC-07 | Chỗ ngồi | Giữ, xác nhận và hủy chỗ | Chỉ chọn ghế phù hợp trước khi buổi học kết thúc; lượt giữ hết hạn sau 2 phút; mỗi sinh viên tối đa một ghế/buổi và không trùng lịch học. | Đã có trong mã nguồn |
 | SC-08 | Điểm danh | Quét QR để xác nhận tự động | QR hợp lệ ghi nhận ngay phương thức `QR`, không yêu cầu nhập lại mã. | Đã có trong mã nguồn |
 | SC-09 | Điểm danh | Nhập mã thủ công dự phòng | Có thể nhập mã riêng khi không quét được QR; lưu riêng phương thức `MANUAL_CODE`. | Đã có trong mã nguồn |
 | SC-10 | Điểm danh | Xem và điều chỉnh kết quả | Giảng viên xem danh sách, chốt vắng và điều chỉnh kết quả kèm lý do theo quyền. | Đã có trong mã nguồn |

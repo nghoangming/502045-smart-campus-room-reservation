@@ -38,6 +38,4 @@ sequenceDiagram
     end
 ```
 
-![Hình 1. Đặt phòng](../../images/07c_sequence_dat_phong.png)
-
-*Hình 1. Sơ đồ minh họa ban đầu; sơ đồ Mermaid phía trên mô tả luồng hiện hành.*
+Ảnh [07c_sequence_dat_phong.png](../../images/07c_sequence_dat_phong.png) là sơ đồ lịch sử, mô tả mọi yêu cầu ở trạng thái chờ duyệt. Sơ đồ Mermaid phía trên mới là luồng hiện hành.

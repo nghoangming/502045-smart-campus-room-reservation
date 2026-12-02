@@ -32,14 +32,14 @@ Hệ thống hỗ trợ quản lý phòng học, phòng tự học, buổi học
 | FR-03 | Sinh viên tạo yêu cầu đặt phòng tự học cho một phòng tự học đang hoạt động và một khoảng thời gian hợp lệ. Nếu không trùng lịch, hệ thống xác nhận đặt phòng ngay và thông báo thành công. |
 | FR-04 | Giảng viên gửi yêu cầu sử dụng phòng lý thuyết hoặc phòng thực hành. Yêu cầu ở trạng thái chờ xét duyệt; quản trị viên có thể duyệt hoặc từ chối. Buổi học và việc cho sinh viên đặt ghế chỉ được sử dụng khi phòng đã được duyệt. |
 | FR-05 | Hệ thống từ chối thời gian bắt đầu không ở tương lai hoặc không sớm hơn thời gian kết thúc. Hệ thống từ chối phòng không hoạt động, sai loại hoặc có lịch đang giữ phòng giao nhau về thời gian. |
-| FR-06 | Sinh viên đặt tối đa một ghế trong mỗi buổi học đã được duyệt. Hệ thống tạo lượt giữ ghế có thời hạn 2 phút để sinh viên xác nhận; ghế đã giữ, đã đặt hoặc không thuộc phòng học không thể được chọn. Lịch học giao nhau của cùng sinh viên cũng bị từ chối. |
+| FR-06 | Sinh viên đặt tối đa một ghế trong mỗi buổi học đã được duyệt. Hệ thống tạo lượt giữ ghế có thời hạn 2 phút để sinh viên xác nhận; ghế đã giữ, đã đặt hoặc không thuộc phòng học không thể được chọn. Lịch học giao nhau của cùng sinh viên cũng bị từ chối. Sinh viên chỉ có thể giữ, xác nhận hoặc hủy ghế trước khi buổi học kết thúc. |
 | FR-07 | Trong cửa sổ điểm danh của buổi học, giảng viên có thể tạo mã QR và mã thủ công dự phòng. Sinh viên đã đặt ghế quét QR để gửi điểm danh; khi xác thực QR thành công, hệ thống tự ghi nhận điểm danh. Nếu không quét được QR, sinh viên có thể nhập mã thủ công. Hai phương thức được ghi nhận riêng. |
-| FR-08 | Điểm danh mở từ phút thứ 5 đến trước mốc sớm hơn giữa phút thứ 20 và giờ kết thúc buổi học. Mỗi mã QR/mã thủ công có hiệu lực tối đa 2 phút. Hệ thống phân loại đúng giờ/trễ theo quy tắc hiện hành và cho phép giảng viên điều chỉnh kết quả kèm lý do. |
+| FR-08 | Điểm danh mở từ phút thứ 5 đến trước mốc sớm hơn giữa phút thứ 20 và giờ kết thúc buổi học. Mỗi mã QR/mã thủ công có hiệu lực tối đa 2 phút. Mặc định, check-in từ phút thứ 15 được phân loại là trễ; ngưỡng này được cấu hình trong `workflow_rules.late_after_minutes`. Giảng viên có thể điều chỉnh kết quả kèm lý do. |
 | FR-09 | Sinh viên gửi yêu cầu báo vắng; giảng viên hoặc quản trị viên xem xét theo loại yêu cầu và quyền hạn. Kết quả được lưu và thông báo cho người liên quan. |
 | FR-10 | Người dùng có quyền gửi báo cáo sự cố. Quản trị viên theo dõi, phân công và cập nhật trạng thái xử lý; trạng thái hiển thị bằng nhãn tiếng Việt. |
 | FR-11 | Quản trị viên quản lý phòng, tài nguyên/thiết bị và tài khoản theo quyền được cấp. |
 | FR-12 | Người dùng xem và đánh dấu đã đọc thông báo. Nội dung thông báo trình bày bằng câu tiếng Việt tự nhiên, không hiển thị mã trạng thái nội bộ. |
-| FR-13 | Phiên đăng nhập được duy trì bằng refresh token xoay vòng; đăng xuất, đổi mật khẩu hoặc đặt lại mật khẩu thu hồi phiên. Sau 5 lần nhập sai trong 15 phút, đăng nhập theo email bị khóa 15 phút. |
+| FR-13 | Access JWT mặc định có hạn 15 phút; phiên tiếp tục khi refresh token được xoay vòng và còn trong hạn 7 ngày không hoạt động / 30 ngày tuyệt đối. Đăng xuất, đổi mật khẩu hoặc đặt lại mật khẩu thu hồi phiên. Sau 5 lần nhập sai trong 15 phút, đăng nhập theo email bị khóa 15 phút. |
 
 ## 4. Quy tắc nghiệp vụ trọng yếu
 

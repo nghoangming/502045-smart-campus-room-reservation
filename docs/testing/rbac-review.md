@@ -4,7 +4,7 @@
 
 Ngày rà soát: 12/11/2026. Phương pháp: đọc mã nguồn, chưa chạy DB hoặc kiểm thử HTTP trong lượt này. Đối chiếu cả `database/migrations` (001–016) và `db-sync/migrations` (001–020); không coi hai bộ là tương đương hoặc suy ra DB thật đã áp dụng bản mới.
 
-Các mã FR/UC dưới đây lấy từ ảnh người dùng cung cấp. `docs/requirements/SRS.md` và `docs/modelling/use-case.md` hiện rỗng, nên chưa thể xác nhận nguyên văn yêu cầu hay khẳng định mọi khác biệt là vi phạm SRS.
+Các mã FR/UC dưới đây lấy từ ảnh người dùng cung cấp. Tại ngày lập báo cáo, SRS và use case ở các đường dẫn cũ còn rỗng nên chưa thể xác nhận nguyên văn yêu cầu. Tài liệu hiện hành là `docs/requirements/SRS.md` và `docs/modelling/use-case/use-case.md`; các nhận định còn lại trong báo cáo vẫn chỉ áp dụng cho mã nguồn và migrations đã rà vào ngày 12/11/2026.
 
 Mức phân loại: **P1** cần sửa trước nghiệm thu chức năng/bảo mật; **P2** lỗi hoặc thiếu chức năng cần xử lý; **Đề xuất** cần chốt yêu cầu; **Cập nhật nhận định** là ghi chú không còn đúng hoặc chỉ đúng một phần. Thiếu một hàm SQL không tự động là lỗi nếu service thực thi đúng quy tắc; có tên permission cũng không chứng minh API đã kiểm tra quyền.
 
