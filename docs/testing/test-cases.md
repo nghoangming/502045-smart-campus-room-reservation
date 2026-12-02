@@ -3,19 +3,23 @@
 | Trường | Nội dung |
 |---|---|
 | Phiên bản | 1.0 |
-| Ngày cập nhật | 27/11/2026 |
+| Ngày cập nhật | 01/12/2026 |
 | Kế hoạch liên quan | [test-plan.md](test-plan.md) |
-| Ký hiệu | API: backend thật; UI: browser dùng API mock; UNIT: JUnit; PASS: đã chạy đạt tại máy; PENDING: chưa xác minh trọn luồng |
+| Ký hiệu | API: backend thật; UI: browser dùng API mock; UNIT: Backend JUnit; FE-UNIT: Frontend unit; DB-UNIT: Database SQL unit; PASS: đã chạy đạt tại máy; PENDING: chưa xác minh trọn luồng |
 
-Mã case dùng để truy vết; file spec chứa bước thực hiện và assertion chi tiết. Một dòng có thể gộp các biến thể cùng workflow. Trạng thái ghi lần chạy tại workspace ngày 27/11/2026, chưa phải kết quả GitHub Actions.
+Mã case dùng để truy vết; file spec chứa bước thực hiện và assertion chi tiết. Một dòng có thể gộp các biến thể cùng workflow. Trạng thái ghi lần chạy tại workspace ngày 01/12/2026; đây không phải kết quả GitHub Actions.
 
 ## 1. Điều kiện tiên quyết và unit
 
 | ID | Điều kiện / thao tác | Kết quả mong đợi | Tự động hóa | Kết quả |
 |---|---|---|---|---|
+| FE-UNIT-01 | Ánh xạ lỗi API: thời gian quá khứ, thông báo tiếng Việt, xung đột ghế, khóa đăng nhập, lỗi máy chủ | Trả câu thông báo tiếng Việt phù hợp | `frontend/tests/unit/api-error-copy.test.ts` | PASS — 5/5 qua `npm test` |
 | SETUP-01 | Đăng nhập admin, đọc danh sách phòng trước API suite | Có tài khoản và loại phòng bắt buộc | `tests/setup/api.setup.spec.ts` | PASS |
-| UNIT-01 | Chạy JUnit và JaCoCo; Spring context dùng H2 trong bộ nhớ | 93 JUnit pass; JaCoCo line ≥60% | `backend/src/test/java`, `backend/pom.xml` | PASS — 62,15% |
+| UNIT-01 | Chạy JUnit và JaCoCo; Spring context dùng H2 trong bộ nhớ | 100 JUnit pass; JaCoCo line ≥60% | `backend/src/test/java`, `backend/pom.xml` | PASS — 62,19% |
 | UNIT-02 | Import CSV Google Form hợp lệ, bắt email activation và dùng token; bắt email reset và đổi mật khẩu | Dữ liệu CSV được nhận; token dùng một lần; password đổi và tăng auth version | `StudentIntakeCsvServiceTest.java`, `UserInvitationServiceTest.java`, `AccountRecoveryServiceTest.java` | PASS — mail sender giả |
+| DB-UNIT-01 | Tạo ghế với trạng thái khác nhau và đọc view `room_capacity` | Tổng ghế lắp đặt và ghế khả dụng được tính đúng | `database/tests/unit/room_capacity.sql` | PENDING — cần chạy PostgreSQL |
+| DB-UNIT-02 | Kiểm tra mặc định `workflow_rules` và miền giá trị ngưỡng đi trễ | Mặc định 15 phút; giá trị ngoài miền bị từ chối | `database/tests/unit/workflow_rules.sql` | PENDING — cần chạy PostgreSQL |
+| DB-UNIT-03 | Kiểm tra thời hạn session và định dạng hash refresh token | Session hết hạn sai thứ tự và hash không hợp lệ bị từ chối | `database/tests/unit/auth_session_constraints.sql` | PENDING — cần chạy PostgreSQL |
 
 ## 2. API contract và workflow
 
@@ -36,7 +40,7 @@ Mã case dùng để truy vết; file spec chứa bước thực hiện và asse
 | BOOK-01 | Sinh viên tạo rồi hủy booking tự học | Tạo được booking và hủy thành công | `reservations/reservations.spec.ts` | PASS |
 | BOOK-02 | Đặt phòng trùng giờ và khung giờ liền kề | Trùng bị từ chối; liền kề được chấp nhận | `reservations/reservations.spec.ts` | PASS |
 | BOOK-03 | Gửi thời gian hoặc payload sai | Trả lỗi validation | `reservations/reservations.spec.ts` | PASS |
-| BOOK-04 | Sinh viên đặt phòng tự học ở khung giờ còn trống | Booking được xác nhận tự động | `reservations/study-auto-confirm.spec.ts` | NOT RUN |
+| BOOK-04 | Sinh viên đặt phòng tự học ở khung giờ còn trống | Booking được xác nhận tự động | `reservations/study-auto-confirm.spec.ts` | PASS |
 | BOOK-05 | Teacher tạo booking kèm session, admin duyệt booking; tạo booking khác để từ chối | Session được tạo cùng yêu cầu; booking đổi sang CONFIRMED/REJECTED đúng | `class-sessions/booking-approval.spec.ts` | PASS |
 | RACE-01 | Hai sinh viên cùng đặt phòng/cùng giờ | Chính xác một request thành công | `reservations/reservations.spec.ts` | PASS |
 | RACE-02 | Hai sinh viên cùng giữ một ghế/session | Chính xác một request thành công | `seats/seat-concurrency.spec.ts` | PASS |
@@ -59,7 +63,7 @@ Mã case dùng để truy vết; file spec chứa bước thực hiện và asse
 | ACCOUNT-02 | Token kích hoạt sai; quên mật khẩu cho email lạ | Token bị từ chối; recovery không tiết lộ tài khoản | `accounts/intake-and-recovery.spec.ts` | PASS |
 | HEALTH-01 | Gọi health endpoint | HTTP 200 | `health/health.spec.ts` | PASS |
 
-Các dòng nhóm nhiều assertion hoặc biến thể trong cùng spec; tổng Playwright API gần nhất là **53 passed, 0 skipped, 0 failed**, gồm SETUP-01, trên PostgreSQL tạm với migrations 001–028.
+Các dòng nhóm nhiều assertion hoặc biến thể trong cùng spec; tổng Playwright API gần nhất là **53 passed, 0 skipped, 0 failed**, gồm SETUP-01, trên PostgreSQL tạm với migrations 001–029.
 
 ## 3. Browser UI
 

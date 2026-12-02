@@ -2,9 +2,9 @@
 
 Các sơ đồ mô hình hóa của hệ thống:
 
-- [Use case](use-case.md)
-- [Activity diagram](activity-diagram.md)
-- [Class diagram](class-diagram.md)
+- [Use case](use-case/use-case.md)
+- [Activity diagram](activity-diagram/activity-diagram.md)
+- [Class diagram](class-diagram/class-diagram.md)
 - Sequence diagram:
   - [Đặt phòng](sequence-diagrams/booking.md)
   - [Giữ ghế](sequence-diagrams/seat-booking.md)

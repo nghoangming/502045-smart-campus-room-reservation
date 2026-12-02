@@ -37,20 +37,20 @@ Sản phẩm dự kiến bao gồm ứng dụng web Smart Campus, Backend REST A
 
 Các luồng đặt phòng và điểm danh hiện hành được mô tả trong [SRS](docs/requirements/SRS.md), [backlog](docs/requirements/backlog.md) và các sơ đồ trong `docs/modelling/`. Bảng này mô tả hành vi trong mã nguồn; trạng thái kiểm thử được theo dõi riêng trong tài liệu kiểm thử.
 
-### 2.2. Công nghệ dự kiến sử dụng
+### 2.2. Công nghệ đang sử dụng
 
 | Thành phần            | Công nghệ                                               |
 | --------------------- | ------------------------------------------------------- |
-| Frontend              | React, TypeScript                                       |
-| Backend               | Java, Spring Boot                                       |
-| Database              | PostgreSQL                                              |
-| API                   | REST API, OpenAPI 3.1                                   |
-| Authentication        | JWT ngắn hạn, refresh token HttpOnly xoay vòng và RBAC    |
-| Kiểm thử              | Playwright và các công cụ kiểm thử phù hợp              |
+| Frontend              | Next.js 16, React 19, TypeScript                        |
+| Backend               | Java 25, Spring Boot 4.1.1                              |
+| Database              | PostgreSQL 16; schema được quản lý bằng SQL migrations  |
+| API                   | REST API, hợp đồng OpenAPI 3.1                          |
+| Authentication        | Access JWT ngắn hạn, refresh token HttpOnly xoay vòng, RBAC |
+| Kiểm thử              | Node `node:test`, JUnit 5, Mockito, JaCoCo, SQL assertions, Playwright |
 | Quản lý mã nguồn      | Git, GitHub                                             |
 | Môi trường triển khai | Docker, Docker Compose và CI/CD theo phạm vi triển khai |
 
-Phiên bản công nghệ và các công cụ cụ thể cần được đối chiếu với cấu hình cuối cùng của repository.
+Phiên bản chính xác được khai báo trong `frontend/package.json`, `backend/pom.xml` và `docker-compose.yml`.
 
 ## 3. Thành viên và phân công công việc
 
@@ -71,110 +71,52 @@ Repository GitHub của dự án:
 
 https://github.com/nghoangming/502045-smart-campus-room-reservation
 
-Cấu trúc thư mục dự kiến:
+Cấu trúc repository (rút gọn):
 
 ```text
-smart-campus/
-├── .github/
-│   ├── workflows/
-│   │   └── ci.yml
-│   └── PULL_REQUEST_TEMPLATE.md
-│
-├── docs/
-│   ├── requirements/
-│   │   ├── SRS.md
-│   │   └── backlog.md
-│   ├── modelling/
-│   │   ├── modelling.md
-│   │   ├── use-case.md
-│   │   ├── class-diagram.md
-│   │   └── sequence-diagrams/
-│   │       ├── booking.md
-│   │       └── seat-booking.md
-│   ├── architecture/
-│   │   ├── architecture.md
-│   │   └── openapi.yaml
-│   ├── database/
-│   │   ├── erd.md
-│   │   └── rbac.md
-│   └── testing/
-│       ├── test-plan.md
-│       ├── test-cases.md
-│       └── coverage.md
-│
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── assets/
-│       ├── components/
-│       ├── hooks/
-│       ├── layouts/
-│       ├── pages/
-│       ├── services/
-│       ├── types/
-│       ├── utils/
-│       ├── router/
-│       ├── App.tsx
-│       └── main.tsx
-│
+502045-smart-campus-room-reservation/
+├── .github/workflows/ci.yml
 ├── backend/
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/smartcampus/
-│   │   │   │   ├── config/
-│   │   │   │   ├── controller/
-│   │   │   │   ├── dto/
-│   │   │   │   ├── entity/
-│   │   │   │   ├── exception/
-│   │   │   │   ├── repository/
-│   │   │   │   ├── security/
-│   │   │   │   ├── service/
-│   │   │   │   └── SmartCampusBackendApplication.java
-│   │   │   └── resources/
-│   │   │       └── application.yml
-│   │   └── test/
-│   │       └── java/com/smartcampus/
+│   ├── src/main/java/com/smartcampus/{auth,config,controller,dto,entity,exception,repository,security,service}/
+│   ├── src/main/resources/application.properties
+│   ├── src/test/java/com/smartcampus/
 │   └── pom.xml
-│
 ├── database/
-│   ├── migrations/
-│   └── seeds/
-│
-├── tests/
-│   ├── api/
-│   ├── e2e/
-│   ├── fixtures/
-│   ├── helpers/
-│   └── playwright.config.ts
-│
-├── infra/
-│   └── docker/
-│
+│   ├── migrations/001–029
+│   ├── tests/unit/
+│   ├── init-db.sh
+│   └── README.md
+├── docs/
+│   ├── requirements/{SRS.md,backlog.md}
+│   ├── modelling/{activity-diagram,class-diagram,use-case,sequence-diagrams}/
+│   ├── architecture/{architecture.md,openapi-spec.yaml}
+│   ├── database/{ERD/erd.md,RBAC/rbac.md}
+│   └── testing/{test-plan.md,test-cases.md,coverage.md,rbac-review.md}
+├── frontend/{app,components,lib,public,tests/unit}/
+├── tests/{api,e2e,e2e-live,fixtures,helpers,scripts}/
 ├── docker-compose.yml
 ├── .env.example
-├── .gitignore
 ├── README.md
+├── REPO_TREE.txt
 └── TEAM_STRUCTURE.md
 ```
 
-> Cây thư mục trên là cấu trúc mục tiêu. Khi cập nhật README, cần giữ lại các đường dẫn đúng với repository thực tế; không tạo thêm file chỉ để khớp với tài liệu.
-
+> Cây thư mục trên được rút gọn để dễ đọc; `REPO_TREE.txt` liệt kê các thư mục và tài liệu chính.
 ### 4.1. Giải thích các thư mục
 
 | Đường dẫn                                | Chức năng                                                              |
 | ---------------------------------------- | ---------------------------------------------------------------------- |
-| `.github/workflows/`                     | Chứa cấu hình GitHub Actions để tự động kiểm tra mã nguồn.             |
-| `.github/PULL_REQUEST_TEMPLATE.md`       | Mẫu mô tả thay đổi khi tạo Pull Request.                               |
+| `.github/workflows/ci.yml`               | Workflow kiểm tra unit, API integration và E2E trên CI.                  |
 | `docs/requirements/`                     | Tài liệu yêu cầu phần mềm, SRS và backlog.                             |
 | `docs/modelling/`                        | Tài liệu mô hình hóa, Use Case, Class Diagram và Sequence Diagram.     |
 | `docs/architecture/`                     | Tài liệu kiến trúc hệ thống và đặc tả API.                             |
 | `docs/database/`                         | ERD và mô hình phân quyền RBAC.                                        |
 | `docs/testing/`                          | Kế hoạch kiểm thử, test cases và báo cáo coverage.                     |
 | `frontend/`                              | Mã nguồn giao diện người dùng.                                         |
-| `frontend/src/components/`               | Các thành phần giao diện có thể tái sử dụng.                           |
-| `frontend/src/pages/`                    | Các trang chức năng của ứng dụng.                                      |
-| `frontend/src/services/`                 | Các module giao tiếp với Backend API.                                  |
-| `frontend/src/router/`                   | Cấu hình điều hướng giữa các trang.                                    |
+| `frontend/app/`                          | Route và trang Next.js của giao diện.                                  |
+| `frontend/components/`                   | Các thành phần giao diện có thể tái sử dụng.                           |
+| `frontend/lib/`                          | Hàm tiện ích và tích hợp API phía Frontend.                            |
+| `frontend/tests/unit/`                   | Unit tests cho các hàm logic giao diện.                                |
 | `backend/src/main/java/com/smartcampus/` | Mã nguồn xử lý nghiệp vụ phía máy chủ.                                 |
 | `backend/.../controller/`                | Tiếp nhận HTTP request và trả về response.                             |
 | `backend/.../service/`                   | Xử lý nghiệp vụ và các quy tắc của hệ thống.                           |
@@ -182,17 +124,17 @@ smart-campus/
 | `backend/.../entity/`                    | Các lớp mô hình dữ liệu gắn với cơ sở dữ liệu.                         |
 | `backend/.../dto/`                       | Các đối tượng dữ liệu trao đổi qua API.                                |
 | `backend/.../config/`                    | Cấu hình ứng dụng.                                                     |
-| `backend/.../security/`                  | Cấu hình xác thực và phân quyền.                                       |
+| `backend/.../auth/`, `backend/.../security/` | Xác thực JWT, phiên đăng nhập và cấu hình bảo mật.                 |
 | `backend/.../exception/`                 | Xử lý ngoại lệ và lỗi API.                                             |
 | `backend/src/test/`                      | Các bài kiểm thử Backend.                                              |
 | `database/migrations/`                   | Các thay đổi schema được quản lý theo phiên bản.                       |
-| `database/seeds/`                        | Dữ liệu ban đầu hoặc dữ liệu mẫu.                                      |
+| `database/tests/unit/`                   | SQL unit assertions cho view và constraint PostgreSQL.                |
+| `database/init-db.sh`                    | Áp dụng migrations khi khởi tạo database trong container.              |
 | `tests/api/`                             | Các kiểm thử API.                                                      |
 | `tests/e2e/`                             | Các kiểm thử luồng sử dụng toàn hệ thống.                              |
 | `tests/fixtures/`                        | Dữ liệu phục vụ kiểm thử.                                              |
 | `tests/helpers/`                         | Hàm hỗ trợ kiểm thử.                                                   |
-| `infra/docker/`                          | Các cấu hình hạ tầng Docker bổ sung.                                   |
-| `docker-compose.yml`                     | Cấu hình chạy nhiều dịch vụ bằng Docker Compose nếu đã được thiết lập. |
+| `docker-compose.yml`                     | Chạy PostgreSQL, backend và frontend bằng Docker Compose.              |
 | `.env.example`                           | Mẫu các biến môi trường cần cấu hình, không chứa thông tin bí mật.     |
 | `TEAM_STRUCTURE.md`                      | Thông tin tổ chức nhóm và phân công thành viên.                        |
 
@@ -370,10 +312,10 @@ Cài đặt các công cụ sau trước khi bắt đầu:
 | Công cụ                             | Mục đích                        | Kiểm tra cài đặt                                 |
 | ----------------------------------- | ------------------------------- | ------------------------------------------------ |
 | Git                                 | Tải mã nguồn từ GitHub          | `git --version`                                  |
-| JDK                                 | Biên dịch và chạy Backend Java  | `java -version`                                  |
+| JDK 25                              | Biên dịch và chạy Backend Java  | `java -version`                                  |
 | Maven Wrapper                       | Quản lý quá trình build Backend | Có file `mvnw.cmd` trong `backend/` trên Windows |
-| PostgreSQL                          | Lưu trữ dữ liệu hệ thống        | Kiểm tra dịch vụ PostgreSQL đang hoạt động       |
-| Node.js và npm                      | Cài đặt thư viện, chạy Frontend | `node -v` và `npm -v`                            |
+| PostgreSQL 16                       | Lưu trữ dữ liệu hệ thống        | Kiểm tra dịch vụ PostgreSQL đang hoạt động       |
+| Node.js 20+ và npm                  | Cài đặt thư viện, chạy Frontend | `node -v` và `npm -v`                            |
 | Docker Desktop (nếu sử dụng Docker) | Chạy các dịch vụ bằng container | `docker --version`                               |
 
 Sử dụng phiên bản tương thích với cấu hình dự án. Tham khảo các file cấu hình trong repository để xác định phiên bản JDK, Node.js và các công cụ cần thiết.
@@ -400,17 +342,21 @@ Người chỉ muốn trải nghiệm hệ thống có thể sử dụng phiên 
 
 ### 6.3. Cấu hình biến môi trường
 
-Kiểm tra file `.env.example` và các file cấu hình của Frontend, Backend để xác định những thông tin cần thiết.
+`docker compose` đọc file `.env` ở thư mục gốc; tạo file này từ `.env.example` nếu chạy bằng Docker. Khi chạy Backend trực tiếp bằng Maven, Spring Boot không tự nạp file `.env`, nên đặt các biến môi trường trong cùng cửa sổ PowerShell trước khi chạy. Ví dụ:
 
-Nếu dự án sử dụng file `.env.example`, tạo file `.env` theo hướng dẫn của nhóm và điền các giá trị phù hợp với môi trường cục bộ.
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5432/smart_campus"
+$env:DB_USER = "postgres"
+$env:DB_PASSWORD = "<mật-khẩu-PostgreSQL>"
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+$rng.Dispose()
+$env:SMTP_APP_PASSWORD = ""
+```
 
-Các thông tin có thể cần cấu hình gồm:
-
-- Địa chỉ và cổng PostgreSQL.
-- Tên database, username và password.
-- Cổng chạy Backend.
-- Địa chỉ API mà Frontend sử dụng.
-- Các khóa bảo mật cần thiết cho môi trường phát triển.
+`DB_URL`, `DB_USER`, `DB_PASSWORD` và `JWT_SECRET` được Backend đọc từ môi trường; `SMTP_APP_PASSWORD` chỉ cần khi gửi email. `JWT_SECRET` cần ít nhất 32 byte. Các biến này phải còn trong môi trường của terminal đang chạy Backend.
 
 Không đưa mật khẩu, JWT secret hoặc thông tin nhạy cảm vào GitHub. Không tự tạo tên biến môi trường nếu chúng chưa được khai báo hoặc hỗ trợ trong mã nguồn.
 
@@ -418,7 +364,7 @@ Không đưa mật khẩu, JWT secret hoặc thông tin nhạy cảm vào GitHub
 
 Smart Campus sử dụng PostgreSQL để lưu trữ dữ liệu.
 
-**Bước 1:** Khởi động dịch vụ PostgreSQL hoặc khởi chạy dịch vụ tương ứng bằng Docker Compose nếu cấu hình này đã được hoàn thiện.
+**Bước 1:** Khởi động PostgreSQL 16 cục bộ hoặc chạy dịch vụ `db` bằng Docker Compose.
 
 **Bước 2:** Tạo database theo tên được khai báo trong cấu hình Backend.
 
@@ -439,6 +385,8 @@ Backend chịu trách nhiệm xử lý nghiệp vụ, xác thực, phân quyền
 ```powershell
 cd backend
 ```
+
+Trước bước này, hãy đặt các biến Backend theo mục 6.3 trong cùng cửa sổ Terminal. Dịch vụ PostgreSQL và schema migrations phải sẵn sàng.
 
 **Bước 2:** Khởi chạy ứng dụng bằng Maven Wrapper trên Windows:
 
@@ -472,10 +420,10 @@ Frontend cung cấp giao diện để người dùng thao tác với hệ thốn
 cd frontend
 ```
 
-**Bước 2:** Cài đặt các thư viện cần thiết:
+**Bước 2:** Cài đặt các thư viện theo lockfile:
 
 ```bash
-npm install
+npm ci
 ```
 
 **Bước 3:** Khởi chạy ứng dụng:
@@ -484,11 +432,9 @@ npm install
 npm run dev
 ```
 
-Các lệnh trên áp dụng khi dự án đã sử dụng Node.js, npm và có cấu hình script tương ứng trong `frontend/package.json`.
+Mở địa chỉ `http://localhost:3000` được hiển thị trong Terminal. Next.js chuyển tiếp `/api/v1` tới `http://localhost:8080` theo mặc định; có thể đặt `BACKEND_URL` nếu Backend chạy ở địa chỉ khác.
 
-**Bước 4:** Mở địa chỉ được hiển thị trong Terminal bằng trình duyệt web.
-
-Nếu giao diện không lấy được dữ liệu, kiểm tra địa chỉ API được cấu hình ở Frontend, trạng thái Backend và cấu hình CORS.
+Nếu giao diện không lấy được dữ liệu, kiểm tra proxy `/api/v1` trong cấu hình Next.js, trạng thái Backend và log trong trình duyệt.
 
 Giữ Terminal Frontend mở trong thời gian sử dụng ứng dụng.
 
@@ -497,12 +443,12 @@ Giữ Terminal Frontend mở trong thời gian sử dụng ứng dụng.
 Sau khi các thành phần đã được khởi chạy:
 
 1. Mở trình duyệt và truy cập địa chỉ Frontend.
-2. Đăng nhập bằng tài khoản demo do nhóm cung cấp, nếu chức năng đăng nhập đã hoàn thiện.
+2. Đăng nhập bằng tài khoản demo trong migration `004` khi chạy trên database demo mới.
 3. Truy cập các chức năng tương ứng với vai trò tài khoản.
 4. Thử các nghiệp vụ đã được triển khai, chẳng hạn tra cứu phòng, đặt phòng hoặc xem lịch.
 5. Đăng xuất sau khi hoàn tất.
 
-Tài khoản demo, mật khẩu và các chức năng có thể sử dụng cần được nhóm công bố riêng sau khi kiểm thử. Không sử dụng tài khoản cá nhân của thành viên nhóm để trình diễn công khai.
+Các tài khoản demo là `admin@smartcampus.test` / `Admin@123`, `teacher@smartcampus.test` / `Teacher@123` và `student@smartcampus.test` / `Student@123`. Chỉ dùng mật khẩu mặc định này trong môi trường demo cục bộ.
 
 ### 6.8. Khởi chạy bằng Docker Compose
 
@@ -544,7 +490,7 @@ Trên máy nhận, clone repository, dùng `docker image load -i smart-campus-im
 | Backend không kết nối được database | Kiểm tra PostgreSQL, thông tin kết nối, tài khoản và trạng thái migration.               |
 | Không mở được giao diện             | Kiểm tra Frontend đã khởi chạy và truy cập đúng địa chỉ được hiển thị trong Terminal.    |
 | Frontend không lấy được dữ liệu     | Kiểm tra Backend, URL API, CORS và thông báo lỗi trong trình duyệt.                      |
-| Không đăng nhập được                | Kiểm tra tài khoản demo, dữ liệu người dùng và trạng thái triển khai chức năng xác thực. |
+| Không đăng nhập được                | Kiểm tra tài khoản, mật khẩu, trạng thái kích hoạt và log Backend.                      |
 | Docker không khởi chạy              | Kiểm tra Docker Desktop, file Compose và các cổng đang được sử dụng.                     |
 
 Nếu vẫn gặp lỗi, hãy ghi lại thông báo trong Terminal hoặc trình duyệt để nhóm phát triển kiểm tra.
@@ -557,18 +503,18 @@ Nếu vẫn gặp lỗi, hãy ghi lại thông báo trong Terminal hoặc trình
 - Không sửa trực tiếp nhánh `develop`; tuân thủ quy trình branch và Pull Request của nhóm.
 - Các chức năng chưa được triển khai hoặc kiểm thử hoàn chỉnh không nên được sử dụng cho nghiệp vụ thực tế.
 
-**Lưu ý về trạng thái triển khai:** Hướng dẫn này cần được cập nhật theo cấu hình cuối cùng của repository. Backend hiện đã có endpoint kiểm tra hoạt động, nhưng việc kết nối PostgreSQL, tích hợp Frontend và triển khai đầy đủ các chức năng cần được xác nhận trước khi công bố đây là hướng dẫn chạy hoàn chỉnh.
+Hướng dẫn Docker Compose ở mục 6.8 là cách chạy đầy đủ đã được cấu hình trong repository. Khi chạy Backend và Frontend riêng, Backend đọc cấu hình mặc định và biến môi trường từ `backend/src/main/resources/application.properties`; cách áp dụng migrations được mô tả trong [database/README.md](database/README.md).
 
 ## 7. Kiểm thử và tích hợp
 
-Nhóm tổ chức kiểm thử theo từng phần và kiểm thử tích hợp:
+Mỗi tầng có unit tests riêng; ngoài ra có kiểm thử tích hợp và E2E:
 
-- **Frontend:** Kiểm tra giao diện, điều hướng, biểu mẫu và trạng thái hiển thị.
-- **Backend:** Kiểm tra API, xác thực, phân quyền, xử lý lỗi và nghiệp vụ.
-- **Database:** Kiểm tra tính toàn vẹn dữ liệu, quan hệ và migration.
-- **API testing:** Kiểm tra request, response và các trường hợp lỗi.
-- **End-to-end testing:** Kiểm tra các luồng sử dụng hoàn chỉnh khi hệ thống tích hợp đã sẵn sàng.
-- **CI:** Tự động chạy các bước kiểm tra được cấu hình trong GitHub Actions.
+- **Frontend unit:** `cd frontend; npm test` chạy Node `node:test` với logic chuyển lỗi API thành thông báo giao diện.
+- **Backend unit:** JUnit 5, Mockito và JaCoCo chạy bằng `cd backend; .\mvnw.cmd verify`.
+- **Database unit:** SQL assertions chạy trên PostgreSQL thử sau migrations 001–029 bằng `.\database\tests\unit\run.ps1`.
+- **API integration:** Playwright gọi Backend thật trên PostgreSQL thử.
+- **E2E:** Playwright kiểm tra UI với API mock và một nhóm luồng FE–BE–DB thật.
+- **CI:** Chạy unit tests riêng cho Frontend/Backend/Database cùng API và E2E suites.
 
 Với nghiệp vụ đặt phòng, cần kiểm tra cả trường hợp hai yêu cầu có thời gian chồng lấn và trường hợp nhiều người gửi yêu cầu đồng thời.
 
@@ -581,13 +527,13 @@ Các tài liệu kỹ thuật được tổ chức trong thư mục `docs/`:
 | `docs/requirements/SRS.md`          | Đặc tả yêu cầu phần mềm        |
 | `docs/requirements/backlog.md`      | Danh sách công việc và backlog |
 | `docs/modelling/modelling.md`       | Tổng quan mô hình hóa          |
-| `docs/modelling/use-case.md`        | Use Case của hệ thống          |
-| `docs/modelling/class-diagram.md`   | Mô hình lớp                    |
+| `docs/modelling/use-case/use-case.md` | Use Case của hệ thống        |
+| `docs/modelling/class-diagram/class-diagram.md` | Mô hình lớp           |
 | `docs/modelling/sequence-diagrams/` | Các Sequence Diagram           |
 | `docs/architecture/architecture.md` | Kiến trúc hệ thống             |
-| `docs/architecture/openapi.yaml`    | Đặc tả API                     |
-| `docs/database/erd.md`              | Sơ đồ cơ sở dữ liệu            |
-| `docs/database/rbac.md`             | Mô hình phân quyền             |
+| `docs/architecture/openapi-spec.yaml` | Đặc tả API                    |
+| `docs/database/ERD/erd.md`          | Mô hình cơ sở dữ liệu          |
+| `docs/database/RBAC/rbac.md`        | Mô hình phân quyền             |
 | `docs/testing/test-plan.md`         | Kế hoạch kiểm thử              |
 | `docs/testing/test-cases.md`        | Các trường hợp kiểm thử        |
 | `docs/testing/coverage.md`          | Báo cáo độ bao phủ kiểm thử    |

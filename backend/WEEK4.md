@@ -1,10 +1,12 @@
 # Week 4 backend integration
 
-> Tài liệu lịch sử của tuần 4, không còn là hướng dẫn triển khai hiện tại. Xem `../database/README.md` cho migration 001–024 và `../docs/architecture/openapi-spec.yaml` cho API hiện có. Xác thực JWT và các API dựa trên người dùng đăng nhập đã được triển khai; ghi chú placeholder user_id phía dưới chỉ phản ánh trạng thái của tuần 4.
+> Tài liệu lịch sử của tuần 4, không dùng các bước triển khai bên dưới để khởi chạy phiên bản hiện tại. Xem `../database/README.md` cho migrations 001–029 và `../docs/architecture/openapi-spec.yaml` cho API hiện có. Xác thực JWT và các API dựa trên người dùng đăng nhập đã được triển khai; ghi chú placeholder user_id phía dưới chỉ phản ánh trạng thái của tuần 4.
 
 The implementation lives in `src/main/java/com/smartcampus/`; no files from the
-separate `week4` staging folder need to be copied over. Apply database migrations
-005 and 006 before starting the backend (`ddl-auto=validate` does not run them).
+separate `week4` staging folder need to be copied over. The historical instruction
+to apply migrations 005 and 006 describes the week-4 setup only. For current
+database setup, follow `../database/README.md` and apply all pending migrations
+through 029; `ddl-auto=validate` does not run migrations.
 
 ## API sequence
 

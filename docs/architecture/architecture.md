@@ -1,6 +1,18 @@
 # Kiến trúc hệ thống
 
-Hệ thống Smart Campus chia thành 5 tầng: trình bày, API, nghiệp vụ, truy cập dữ liệu và cơ sở dữ liệu. Đặc tả API xem tại [openapi-spec.yaml](openapi-spec.yaml).
+Kiến trúc hiện hành gồm Next.js ở phía trình duyệt, Spring Boot REST API và PostgreSQL. Một số phần truy cập dữ liệu dùng Spring Data JPA; phần lớn workflow nghiệp vụ dùng `JdbcTemplate` để gọi SQL, view và hàm trong migrations. Đặc tả API xem tại [openapi-spec.yaml](openapi-spec.yaml).
+
+```mermaid
+flowchart LR
+    Browser[Trình duyệt] --> Next[Next.js app<br/>UI và proxy /api/v1]
+    Next --> Controllers[Spring Boot controllers]
+    Controllers --> Auth[Auth, JWT, RBAC]
+    Controllers --> Services[Services nghiệp vụ]
+    Auth --> Services
+    Services --> Data[JdbcTemplate và Spring Data repositories]
+    Data --> DB[(PostgreSQL)]
+    DB --- Schema[Migrations 001–029<br/>constraints, triggers, views, functions]
+```
 
 ## Luồng tài khoản hiện tại
 
@@ -8,6 +20,4 @@ Frontend Next.js gọi `/api/v1` qua rewrite đến Spring Boot. Access JWT có 
 
 Admin có thể tạo tài khoản giảng viên thủ công và nhập hồ sơ sinh viên từ CSV Google Form. Sinh viên được cấp mã/email đăng nhập theo khoa và năm; link kích hoạt được gửi đến email cá nhân trong hồ sơ. Khi người dùng muốn đổi email cá nhân, BE kiểm tra mật khẩu hiện tại rồi gửi link xác thực đến email mới; địa chỉ chỉ cập nhật sau khi link được dùng. Quên mật khẩu dùng email cá nhân đã xác thực, token một lần và trang đặt lại mật khẩu; sau đó người dùng đăng nhập lại. Các đường dẫn, payload và trạng thái triển khai được ghi trong OpenAPI.
 
-![Hình 1. Kiến trúc phân tầng](../images/02_kien_truc_phan_tang.png)
-
-*Hình 1. Kiến trúc phân tầng của hệ thống Smart Campus.*
+Ảnh [02_kien_truc_phan_tang.png](../images/02_kien_truc_phan_tang.png) là bản chụp kiến trúc ban đầu, trước khi bổ sung refresh-token/session và các migration sau đó. Sơ đồ Mermaid và phần mô tả bằng chữ ở trên là mô tả hiện hành.

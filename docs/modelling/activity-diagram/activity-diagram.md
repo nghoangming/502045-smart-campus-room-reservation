@@ -2,19 +2,17 @@
 
 ## Sinh viên và buổi học
 
-![Hình 1. Đặt chỗ ngồi](../images/05a_activity_dat_cho_ngoi.png)
+![Hình 1. Đặt chỗ ngồi](../../images/05a_activity_dat_cho_ngoi.png)
 
 *Hình 1. Activity diagram — Đặt chỗ ngồi.*
 
-![Hình 2. Điểm danh](../images/05b_activity_diem_danh.png)
+Quy tắc thời gian bổ sung: sau khi buổi học kết thúc, sinh viên không thể giữ, xác nhận hoặc hủy ghế; lịch sử ghế vẫn đọc được. Xem [quy tắc database](../../../database/README.md).
 
-*Hình 2. Sơ đồ minh họa ban đầu; luồng điểm danh hiện hành được mô tả thêm bên dưới.*
+Ảnh [05b_activity_diem_danh.png](../../images/05b_activity_diem_danh.png) là bản minh họa ban đầu. Luồng hiện hành ở phần Mermaid bên dưới phân biệt QR tự xác nhận và nhập mã dự phòng.
 
 ## Đặt phòng
 
-![Hình 3. Đặt phòng](../images/05c_activity_dat_phong.png)
-
-*Hình 3. Sơ đồ minh họa ban đầu; luồng Mermaid bên dưới mô tả cách xử lý hiện hành.*
+Ảnh [05c_activity_dat_phong.png](../../images/05c_activity_dat_phong.png) là bản minh họa ban đầu. Dùng luồng Mermaid bên dưới để xem quy tắc đặt phòng hiện hành.
 
 ### Luồng đang triển khai
 
@@ -53,10 +51,10 @@ flowchart TD
 
 ## Báo vắng
 
-![Hình 4. Báo vắng của giảng viên](../images/05d_activity_bao_vang_gv.png)
+![Hình 4. Báo vắng của giảng viên](../../images/05d_activity_bao_vang_gv.png)
 
 *Hình 4. Activity diagram — Báo vắng của giảng viên.*
 
-![Hình 5. Báo vắng của sinh viên](../images/05e_activity_bao_vang_sv.png)
+![Hình 5. Báo vắng của sinh viên](../../images/05e_activity_bao_vang_sv.png)
 
 *Hình 5. Activity diagram — Báo vắng của sinh viên.*
