@@ -21,6 +21,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -186,5 +189,62 @@ class SeatReservationServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.cancel(50L, 1L));
         verifyNoInteractions(jdbc);
+    }
+
+    @Test
+    void rejectsAbsentSessionAndInvalidSeatState() {
+        activeSessionAndSeat();
+        when(jdbc.queryForObject("SELECT calendar_status FROM class_session_calendar WHERE class_session_id=?", String.class, 20L))
+                .thenReturn("ABSENT");
+        assertThrows(IllegalArgumentException.class, () -> service.create(request, 1L));
+
+        activeSessionAndSeat();
+        when(seat.getRoomId()).thenReturn(99L);
+        assertThrows(IllegalArgumentException.class, () -> service.create(request, 1L));
+        activeSessionAndSeat();
+        when(seat.getStatus()).thenReturn("BROKEN");
+        assertThrows(IllegalArgumentException.class, () -> service.create(request, 1L));
+    }
+
+    @Test
+    void rejectsMissingBookingSeatAndDuplicateSeat() {
+        when(classSessions.findById(20L)).thenReturn(Optional.of(session));
+        when(jdbc.queryForObject("SELECT calendar_status FROM class_session_calendar WHERE class_session_id=?", String.class, 20L)).thenReturn("SCHEDULED");
+        when(session.getEndTime()).thenReturn(OffsetDateTime.now().plusHours(1));
+        when(session.getBookingId()).thenReturn(10L);
+        when(bookings.findById(10L)).thenReturn(Optional.empty());
+        assertThrows(com.smartcampus.exception.ResourceNotFoundException.class, () -> service.hold(request, 1L));
+
+        activeSessionAndSeat();
+        when(seatReservationRepository.existsByClassSessionIdAndSeatIdAndStatus(20L, 30L, "CONFIRMED")).thenReturn(true);
+        assertThrows(SeatConflictException.class, () -> service.hold(request, 1L));
+        activeSessionAndSeat();
+        when(seatReservationRepository.existsByClassSessionIdAndSeatIdAndStatus(20L, 30L, "CONFIRMED")).thenReturn(false);
+        when(seatReservationRepository.existsByClassSessionIdAndUserIdAndStatus(20L, 1L, "CONFIRMED")).thenReturn(true);
+        assertThrows(SeatConflictException.class, () -> service.hold(request, 1L));
+    }
+
+    @Test
+    void mapsDatabaseConflictsAndConfirmExpiry() {
+        activeSessionAndSeat();
+        var duplicate = new DataIntegrityViolationException("duplicate", new org.postgresql.util.PSQLException("x", "23505"));
+        when(jdbc.queryForObject("SELECT set_config('app.user_id', ?, true)", String.class, "1")).thenReturn("1");
+        when(jdbc.queryForObject("SELECT set_config('app.role', ?, true)", String.class, "STUDENT")).thenReturn("STUDENT");
+        when(jdbc.queryForObject("SELECT seat_reservation_id FROM hold_class_seat(?,?,?)", Long.class, 20L, 30L, 1L)).thenThrow(duplicate);
+        assertThrows(DataIntegrityViolationException.class, () -> service.hold(request, 1L));
+
+        when(jdbc.queryForObject("SELECT seat_reservation_id FROM confirm_class_seat(?,?)", Long.class, 50L, 1L))
+                .thenThrow(new DataIntegrityViolationException("expired", new java.sql.SQLException("expired", "23514")));
+        assertThrows(SeatConflictException.class, () -> service.confirm(50L, 1L));
+    }
+
+    @Test
+    void cancelChecksOwnerAndCancelledStatus() {
+        when(reservations.findById(50L)).thenReturn(Optional.of(reservation));
+        when(reservation.getUserId()).thenReturn(2L);
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class, () -> service.cancel(50L, 1L)).getStatusCode());
+        when(reservation.getUserId()).thenReturn(1L);
+        when(reservation.getStatus()).thenReturn("CANCELLED");
+        assertThrows(IllegalArgumentException.class, () -> service.cancel(50L, 1L));
     }
 }
