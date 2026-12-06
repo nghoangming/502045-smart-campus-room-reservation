@@ -11,7 +11,8 @@ CREATE TEMP TABLE _fixture_ids (fixture_key text PRIMARY KEY, fixture_value text
 
 DO $$
 DECLARE
-  v_teacher bigint; v_teacher2 bigint; v_admin bigint; v_student bigint; v_student2 bigint;
+  v_teacher bigint; v_teacher2 bigint; v_deadline_teacher bigint;
+  v_admin bigint; v_student bigint; v_student2 bigint;
   v_lab bigint; v_theory bigint; v_seat_a bigint; v_seat_b bigint; v_seat_end bigint;
   v_start timestamptz := clock_timestamp() - interval '6 minutes';
   v_end timestamptz := clock_timestamp() + interval '54 minutes';
@@ -28,6 +29,22 @@ BEGIN
     FROM users WHERE user_id=v_teacher RETURNING user_id INTO v_teacher2;
     INSERT INTO user_roles(user_id,role_id) SELECT v_teacher2,role_id FROM roles WHERE role_name='TEACHER';
   END IF;
+  SELECT u.user_id INTO v_deadline_teacher FROM users u
+  WHERE lower(u.email)='teacher-deadline@smartcampus.test';
+  IF v_deadline_teacher IS NULL THEN
+    INSERT INTO users(user_code,full_name,email,password_hash,faculty,faculty_code,email_verified)
+    SELECT 'teacher_deadline','Playwright Deadline Teacher','teacher-deadline@smartcampus.test',
+           password_hash,faculty,faculty_code,TRUE
+    FROM users WHERE user_id=v_teacher RETURNING user_id INTO v_deadline_teacher;
+  ELSE
+    UPDATE users AS deadline_teacher
+    SET password_hash=teacher.password_hash, email_verified=TRUE
+    FROM users AS teacher
+    WHERE deadline_teacher.user_id=v_deadline_teacher AND teacher.user_id=v_teacher;
+  END IF;
+  INSERT INTO user_roles(user_id,role_id)
+  SELECT v_deadline_teacher,role_id FROM roles WHERE role_name='TEACHER'
+  ON CONFLICT (user_id,role_id) DO NOTHING;
   SELECT u.user_id INTO STRICT v_admin FROM users u JOIN _fixture_context c ON lower(u.email)=lower(c.admin_email);
   SELECT u.user_id INTO STRICT v_student FROM users u JOIN _fixture_context c ON lower(u.email)=lower(c.student_email);
   SELECT u.user_id INTO STRICT v_student2 FROM users u JOIN _fixture_context c ON lower(u.email)=lower(c.student2_email);

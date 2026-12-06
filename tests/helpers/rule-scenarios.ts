@@ -18,6 +18,13 @@ export const teacherAccount = () => ({
   password: teacherPassword(),
 });
 
+// Provisioned separately from the QR teachers because those accounts have
+// bookings in the current time window used by deadline tests.
+export const deadlineTeacherAccount = () => ({
+  email: 'teacher-deadline@smartcampus.test',
+  password: teacherPassword(),
+});
+
 /**
  * A one-hour grid: consecutive calls never share a room interval, so a fixture cannot be
  * rejected by the room exclusion constraint that several of these rules are meant to prove.
