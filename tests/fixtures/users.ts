@@ -21,4 +21,8 @@ export const apiUsers = {
     email: process.env.TEST_STUDENT2_EMAIL || 'student2@smartcampus.test',
     password: process.env.TEST_STUDENT2_PASSWORD || 'Student@123',
   },
+  deadlineStudent: {
+    email: 'student-deadline@smartcampus.test',
+    password: process.env.TEST_STUDENT_PASSWORD || 'Student@123',
+  },
 };
