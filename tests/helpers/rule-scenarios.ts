@@ -4,18 +4,18 @@ import { getJson, postJson } from './api';
 
 const CLASSROOM_TYPES = ['LAB', 'THEORY'];
 const SLOT_HOURS_PER_DAY = 24;
-const DAY_SPAN = 200_000;
+const DAY_SPAN = 60_000;
 
+// Differing bases keep separate spec files from choosing the same room interval,
+// which would make one fixture reject another with the room exclusion constraint.
+const slotBase = Math.floor(Math.random() * DAY_SPAN);
 let slotCursor = 0;
+
+export const teacherPassword = () => process.env.TEST_TEACHER_PASSWORD || 'Teacher@123';
 
 export const teacherAccount = () => ({
   email: process.env.TEST_TEACHER_EMAIL || 'teacher@smartcampus.test',
-  password: process.env.TEST_TEACHER_PASSWORD || 'Teacher@123',
-});
-
-export const teacher2Account = () => ({
-  email: process.env.TEST_TEACHER2_EMAIL || '',
-  password: process.env.TEST_TEACHER2_PASSWORD || '',
+  password: teacherPassword(),
 });
 
 /**
@@ -23,7 +23,7 @@ export const teacher2Account = () => ({
  * rejected by the room exclusion constraint that several of these rules are meant to prove.
  */
 export function isolatedSlot(durationMinutes = 45) {
-  const index = ((Math.floor(Date.now() / 60_000) * 7 + slotCursor++) % DAY_SPAN);
+  const index = (slotBase + slotCursor++) % DAY_SPAN;
   const start = new Date();
   start.setUTCDate(start.getUTCDate() + 200 + Math.floor(index / SLOT_HOURS_PER_DAY));
   start.setUTCHours(index % SLOT_HOURS_PER_DAY, 0, 0, 0);
@@ -48,6 +48,22 @@ export async function activeClassrooms(request: APIRequestContext) {
   );
   expect(res.status()).toBe(200);
   return body.filter((room) => CLASSROOM_TYPES.includes(room.type) && room.status === 'ACTIVE');
+}
+
+/**
+ * The attendance fixtures already own the seeded classrooms around the current hour,
+ * so rules measured against "now" need a room nobody else can occupy.
+ */
+export async function createClassroom(request: APIRequestContext, label: string) {
+  const code = `PW${Date.now()}${Math.floor(Math.random() * 1000)}`.slice(0, 20);
+  const created = await postJson<{ id: number }>(
+    request, '/rooms', {
+      code, name: `Playwright ${label}`.slice(0, 100), location: 'Playwright only',
+      status: 'ACTIVE', type: 'THEORY', capacity: 3,
+    }, await adminHeaders(request),
+  );
+  expect(created.res.status(), `isolated classroom ${code}`).toBe(201);
+  return created.body.id;
 }
 
 export async function createApprovedSession(
