@@ -53,9 +53,10 @@ export async function activeClassrooms(request: APIRequestContext) {
 /**
  * The attendance fixtures already own the seeded classrooms around the current hour,
  * so rules measured against "now" need a room nobody else can occupy.
+ * RoomWriteService derives the room type from the code prefix, hence the leading "B".
  */
 export async function createClassroom(request: APIRequestContext, label: string) {
-  const code = `PW${Date.now()}${Math.floor(Math.random() * 1000)}`.slice(0, 20);
+  const code = `B${Date.now()}${Math.floor(Math.random() * 1000)}`.slice(0, 20);
   const created = await postJson<{ id: number }>(
     request, '/rooms', {
       code, name: `Playwright ${label}`.slice(0, 100), location: 'Playwright only',
