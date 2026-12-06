@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { postJson } from '../../helpers/api';
 import { authHeaders } from '../../helpers/api-auth';
 import { reserveStudentSeat } from '../../helpers/booking-scenarios';
+import { apiUsers } from '../../fixtures/users';
 import { createApprovedSession, createClassroom, deadlineTeacherAccount, startingIn } from '../../helpers/rule-scenarios';
 
 test.describe('BR-25 Ngưỡng thời gian gửi báo vắng', () => {
@@ -12,7 +13,7 @@ test.describe('BR-25 Ngưỡng thời gian gửi báo vắng', () => {
     const late = await createApprovedSession(request, {
       roomId, times: startingIn(10, 15), label: 'absence deadline closed', owner,
     });
-    const lateSeat = await reserveStudentSeat(request, late.sessionId);
+    const lateSeat = await reserveStudentSeat(request, late.sessionId, apiUsers.deadlineStudent);
     const rejected = await postJson(
       request, `/absence-requests/class-sessions/${late.sessionId}`, { reason: 'Em bị sốt' }, lateSeat.student,
     );
@@ -21,7 +22,7 @@ test.describe('BR-25 Ngưỡng thời gian gửi báo vắng', () => {
     const open = await createApprovedSession(request, {
       roomId, times: startingIn(180, 15), label: 'absence deadline open', owner,
     });
-    const openSeat = await reserveStudentSeat(request, open.sessionId);
+    const openSeat = await reserveStudentSeat(request, open.sessionId, apiUsers.deadlineStudent);
     const accepted = await postJson<{ status: string }>(
       request, `/absence-requests/class-sessions/${open.sessionId}`, { reason: 'Em bị sốt' }, openSeat.student,
     );

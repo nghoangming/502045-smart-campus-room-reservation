@@ -49,8 +49,12 @@ export async function createApprovedClassSession(request: APIRequestContext, lab
   return { sessionId: created.body.session.id, roomId: room!.id, teacher, admin };
 }
 
-export async function reserveStudentSeat(request: APIRequestContext, sessionId: number) {
-  const student = await authHeaders(request, apiUsers.student);
+export async function reserveStudentSeat(
+  request: APIRequestContext,
+  sessionId: number,
+  account = apiUsers.student,
+) {
+  const student = await authHeaders(request, account);
   const { res, body: seats } = await getJson<Array<{ id: number; status: string }>>(
     request, `/class-sessions/${sessionId}/seats`, student,
   );
