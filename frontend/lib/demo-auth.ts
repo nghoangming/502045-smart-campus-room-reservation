@@ -10,10 +10,10 @@ const SESSION_KEY = "tdtu-campus-auth-session";
 let accessSession: AccessSession | null = null;
 const authChannel = typeof window !== "undefined" && typeof BroadcastChannel !== "undefined"
   ? new BroadcastChannel("smart-campus-auth") : null;
-export const demoAccounts: Array<{ email: string; role: Role; name: string }> = [
-  { email: "admin@smartcampus.test", role: "ADMIN", name: "Campus Administrator" },
-  { email: "teacher@smartcampus.test", role: "TEACHER", name: "Demo Teacher" },
-  { email: "student@smartcampus.test", role: "STUDENT", name: "Demo Student" },
+export const demoAccounts: Array<{ email: string; password: string; role: Role; name: string }> = [
+  { email: "admin@smartcampus.test", password: "Admin@123", role: "ADMIN", name: "Campus Administrator" },
+  { email: "teacher@smartcampus.test", password: "Teacher@123", role: "TEACHER", name: "Demo Teacher" },
+  { email: "student@smartcampus.test", password: "Student@123", role: "STUDENT", name: "Demo Student" },
 ];
 
 if (authChannel) authChannel.onmessage = () => {
