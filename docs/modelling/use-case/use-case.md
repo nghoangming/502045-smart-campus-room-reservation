@@ -31,4 +31,19 @@ Các hình use case bên dưới là mô hình tổng quan theo vai trò; chúng
 
 ![Hình 5. Use case hệ thống và thông báo](../../images/04e_usecase_he_thong.png)
 
-*Hình 5. Use case hệ thống và thông báo (UC19–UC22, UC36) cùng các use case sử dụng chúng.*
+*Hình 5. Use case hệ thống và thông báo (UC-S01–UC-S06, UC-E01) cùng các use case sử dụng chúng.*
+
+## Danh mục mã Use Case
+
+Các hình dùng đúng bộ mã đã chốt trong đặc tả yêu cầu phiên bản 2.2: 28 Use Case nghiệp vụ `UC-01` đến `UC-28` và 7 Use Case kỹ thuật `UC-S01`–`UC-S06`, `UC-E01`. Mã và tác nhân tương ứng được liệt kê đầy đủ tại Bảng 2.4 của báo cáo và tại [Bảng 2.1 – Danh mục Use Case nghiệp vụ](../../report.docx).
+
+| Nhóm | Use Case |
+| --- | --- |
+| Tài khoản và phiên | UC-01 đăng nhập, UC-02 duy trì phiên, UC-03 đổi mật khẩu, UC-04 đặt lại mật khẩu, UC-05 hồ sơ và xác thực email |
+| Quản trị người dùng | UC-06 mời người dùng mới, UC-07 nhập sinh viên CSV, UC-28 quản lý tài khoản |
+| Phòng và thiết bị | UC-08 quản lý phòng và sơ đồ ghế, UC-09 tài nguyên thiết bị, UC-14 danh sách phòng và lịch sử sử dụng |
+| Đặt phòng | UC-10 đặt phòng tự học, UC-11 yêu cầu phòng lớp học, UC-12 xét duyệt yêu cầu phòng, UC-13 huỷ đặt phòng |
+| Buổi học và chỗ ngồi | UC-15 tạo buổi học, UC-16 lịch học và điểm danh của tôi, UC-17 giữ, xác nhận và huỷ chỗ ngồi |
+| Điểm danh | UC-18 mở điểm danh bằng QR, UC-19 điểm danh QR hoặc mã thủ công, UC-20 xem và điều chỉnh bảng điểm danh, UC-21 chốt danh sách vắng |
+| Báo vắng | UC-22 giảng viên báo nghỉ lớp, UC-23 sinh viên xin phép vắng, UC-24 xét duyệt yêu cầu báo vắng |
+| Sự cố và thông báo | UC-25 báo cáo sự cố phòng, UC-26 phân công và xử lý sự cố, UC-27 xem và đánh dấu thông báo |
