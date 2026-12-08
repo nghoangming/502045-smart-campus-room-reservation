@@ -2,8 +2,8 @@
 
 | Trường | Nội dung |
 |---|---|
-| Phiên bản | 1.2 |
-| Ngày cập nhật | 01/12/2026 |
+| Phiên bản | 1.3 |
+| Ngày cập nhật | 08/12/2026 |
 | Phạm vi | Frontend unit, Backend JUnit, Database SQL unit, Playwright API/E2E, CI |
 | Ca kiểm thử | [test-cases.md](test-cases.md) |
 | Hướng dẫn chạy | [tests/README.md](../../tests/README.md) |
@@ -56,17 +56,17 @@ Chi tiết thao tác và kết quả mong đợi theo mã case ở [test-cases.m
 
 ## 6. Kết quả tại workspace
 
-| Hạng mục | Kết quả xác minh gần nhất tại workspace (01/12/2026) | Bằng chứng |
+| Hạng mục | Kết quả xác minh gần nhất tại workspace (08/12/2026) | Bằng chứng |
 |---|---|---|
 | Frontend unit | 5 pass, 0 fail qua `npm test` | `frontend/tests/unit/api-error-copy.test.ts` |
-| Backend JUnit | 100 pass, 0 fail, 0 skip; Maven verify pass | `backend/target/surefire-reports/` |
-| Backend coverage | 944/1.518 dòng = 62,19%; gate 60% pass | `backend/target/site/jacoco/index.html`, `jacoco.xml` |
-| API Playwright | 53 pass, 0 fail, 0 skip trên PostgreSQL tạm sau migrations 001–029 và fixture | `tests/playwright-report/` khi chạy API |
+| Backend JUnit | 188 pass, 0 fail, 0 skip trên 40 lớp kiểm thử; Maven verify pass | `backend/target/surefire-reports/` |
+| Backend coverage | 1.409/1.518 dòng = 92,82%; gate 60% pass | `backend/target/site/jacoco/index.html`, `jacoco.xml` |
+| API Playwright | 61 pass, 0 fail, 0 skip trên 26 spec (gồm 1 ca thiết lập) với PostgreSQL tạm sau migrations 001–029 và fixture | `tests/playwright-report/` khi chạy API |
 | Browser Playwright mock API | 23 pass, 0 fail, 0 skip; gồm camera QR mô phỏng | `tests/playwright-report/` khi chạy E2E |
 | Browser Playwright backend thật | 4 pass, 0 fail, 0 skip; login/booking, incident, resource | `tests/playwright-report/` khi chạy `e2e-live` |
 | Frontend lint/typecheck/build | Pass; production build chạy trên bản sao tạm để tránh xung đột với dev server cổng 3000 | `npm run lint`, `tsc --noEmit`, `next build --webpack` tại máy |
-| Database unit | 3 SQL unit suites đã được thêm; chưa chạy tại workspace vì không có `psql` và Docker Engine không kết nối được. CI có job PostgreSQL riêng để chạy chúng | `database/tests/unit/`, `.github/workflows/ci.yml` |
-| GitHub Actions | Chưa có run mới xác minh cấu hình CI hiện tại. Run #99 là lịch sử: backend/API thất bại do datasource/CI environment chưa được cấu hình trong workflow khi đó | [Run #99](https://github.com/nghoangming/502045-smart-campus-room-reservation/actions/runs/46028751784) |
+| Database unit | 3 bộ phép khẳng định SQL (`auth_session_constraints`, `room_capacity`, `workflow_rules`); đã xanh trong job `database-unit-tests` của CI #122 | `database/tests/unit/`, `.github/workflows/ci.yml` |
+| GitHub Actions | Run #122 trên nhánh `develop` ngày 07/12/2026 (commit `edfabba`) với cả năm job đều xanh | [Run #122](https://github.com/nghoangming/502045-smart-campus-room-reservation/actions/runs) |
 
 Playwright HTML report có thể bị ghi đè bởi lần chạy tiếp theo; lưu artifact riêng cho API/E2E khi cần nộp evidence.
 
@@ -74,12 +74,12 @@ Playwright HTML report có thể bị ghi đè bởi lần chạy tiếp theo; l
 
 | Nội dung | Tác động | Việc cần làm |
 |---|---|---|
-| Chưa xác nhận CI run | Chưa thể kết luận tuần 8 hoàn thành trên GitHub | Chạy workflow trên PR, lưu run URL, SHA và artifact |
+| CI chỉ xác minh trên một lần chạy gần nhất | Run #122 đã xanh cả năm job nhưng chưa có lần chạy lặp lại để đo độ ổn định | Tiếp tục chạy workflow trên mỗi pull request và lưu run URL, SHA và artifact |
 | Browser thật chưa bao phủ ghế và QR | API integration và browser mock đã pass, nhưng ghế/QR chưa có browser test nối backend thật | Mở rộng `e2e-live` với fixture session/ghế/mã QR tươi |
 | Chưa có mailbox test | CSV hợp lệ đã có JUnit; token activation/reset đã được bắt từ email giả và dùng thành công trong JUnit, nhưng SMTP/mailbox thật chưa kiểm tra | Dùng mail catcher hoặc mailbox test trong môi trường tích hợp |
 | Chưa kiểm thử camera vật lý | Ca browser quyền bị chặn và quét QR từ video stream mô phỏng đã pass; thiết bị thật chưa kiểm tra | Chạy manual/device test |
-| Database unit chưa có kết quả thực thi tại workspace | Chưa xác nhận các assertion SQL trên PostgreSQL tại máy này | Chạy `..\tests\unit\run.ps1` khi đang ở thư mục `database`, hoặc xem job CI |
-| Coverage vượt ngưỡng 2,19 điểm | Code mới có thể làm gate fail | Thêm test cho nhánh mới khi triển khai |
+| Bộ kiểm thử SQL ở `database/tests` chưa chạy tại máy | Bộ phép khẳng định trong `database/tests/unit` đã xanh ở CI #122, nhưng bốn tệp `verify_*` chạy thủ công vẫn chưa được xác minh với cấu hình hiện tại | Chạy `..\tests\unit\run.ps1` khi đang ở thư mục `database`, hoặc xem job CI |
+| Coverage vượt ngưỡng 32,82 điểm | Code mới có thể làm gate fail | Thêm test cho nhánh mới khi triển khai |
 
 ## 8. Lệnh chạy
 

@@ -2,12 +2,12 @@
 
 | Trường | Nội dung |
 |---|---|
-| Phiên bản | 1.0 |
-| Ngày cập nhật | 01/12/2026 |
+| Phiên bản | 1.1 |
+| Ngày cập nhật | 08/12/2026 |
 | Kế hoạch liên quan | [test-plan.md](test-plan.md) |
 | Ký hiệu | API: backend thật; UI: browser dùng API mock; UNIT: Backend JUnit; FE-UNIT: Frontend unit; DB-UNIT: Database SQL unit; PASS: đã chạy đạt tại máy; PENDING: chưa xác minh trọn luồng |
 
-Mã case dùng để truy vết; file spec chứa bước thực hiện và assertion chi tiết. Một dòng có thể gộp các biến thể cùng workflow. Trạng thái ghi lần chạy tại workspace ngày 01/12/2026; đây không phải kết quả GitHub Actions.
+Mã case dùng để truy vết; file spec chứa bước thực hiện và assertion chi tiết. Một dòng có thể gộp các biến thể cùng workflow. Trạng thái ghi lần chạy tại workspace ngày 08/12/2026; các ca đánh dấu PASS theo CI đã được xác minh ở run #122 trên nhánh `develop` ngày 07/12/2026 (commit `edfabba`).
 
 ## 1. Điều kiện tiên quyết và unit
 
@@ -15,11 +15,11 @@ Mã case dùng để truy vết; file spec chứa bước thực hiện và asse
 |---|---|---|---|---|
 | FE-UNIT-01 | Ánh xạ lỗi API: thời gian quá khứ, thông báo tiếng Việt, xung đột ghế, khóa đăng nhập, lỗi máy chủ | Trả câu thông báo tiếng Việt phù hợp | `frontend/tests/unit/api-error-copy.test.ts` | PASS — 5/5 qua `npm test` |
 | SETUP-01 | Đăng nhập admin, đọc danh sách phòng trước API suite | Có tài khoản và loại phòng bắt buộc | `tests/setup/api.setup.spec.ts` | PASS |
-| UNIT-01 | Chạy JUnit và JaCoCo; Spring context dùng H2 trong bộ nhớ | 100 JUnit pass; JaCoCo line ≥60% | `backend/src/test/java`, `backend/pom.xml` | PASS — 62,19% |
+| UNIT-01 | Chạy JUnit và JaCoCo; Spring context dùng H2 trong bộ nhớ | 188 JUnit pass; JaCoCo line ≥60% | `backend/src/test/java`, `backend/pom.xml` | PASS — 92,82% |
 | UNIT-02 | Import CSV Google Form hợp lệ, bắt email activation và dùng token; bắt email reset và đổi mật khẩu | Dữ liệu CSV được nhận; token dùng một lần; password đổi và tăng auth version | `StudentIntakeCsvServiceTest.java`, `UserInvitationServiceTest.java`, `AccountRecoveryServiceTest.java` | PASS — mail sender giả |
-| DB-UNIT-01 | Tạo ghế với trạng thái khác nhau và đọc view `room_capacity` | Tổng ghế lắp đặt và ghế khả dụng được tính đúng | `database/tests/unit/room_capacity.sql` | PENDING — cần chạy PostgreSQL |
-| DB-UNIT-02 | Kiểm tra mặc định `workflow_rules` và miền giá trị ngưỡng đi trễ | Mặc định 15 phút; giá trị ngoài miền bị từ chối | `database/tests/unit/workflow_rules.sql` | PENDING — cần chạy PostgreSQL |
-| DB-UNIT-03 | Kiểm tra thời hạn session và định dạng hash refresh token | Session hết hạn sai thứ tự và hash không hợp lệ bị từ chối | `database/tests/unit/auth_session_constraints.sql` | PENDING — cần chạy PostgreSQL |
+| DB-UNIT-01 | Tạo ghế với trạng thái khác nhau và đọc view `room_capacity` | Tổng ghế lắp đặt và ghế khả dụng được tính đúng | `database/tests/unit/room_capacity.sql` | PASS — CI #122 |
+| DB-UNIT-02 | Kiểm tra mặc định `workflow_rules` và miền giá trị ngưỡng đi trễ | Mặc định 15 phút; giá trị ngoài miền bị từ chối | `database/tests/unit/workflow_rules.sql` | PASS — CI #122 |
+| DB-UNIT-03 | Kiểm tra thời hạn session và định dạng hash refresh token | Session hết hạn sai thứ tự và hash không hợp lệ bị từ chối | `database/tests/unit/auth_session_constraints.sql` | PASS — CI #122 |
 
 ## 2. API contract và workflow
 
@@ -63,7 +63,7 @@ Mã case dùng để truy vết; file spec chứa bước thực hiện và asse
 | ACCOUNT-02 | Token kích hoạt sai; quên mật khẩu cho email lạ | Token bị từ chối; recovery không tiết lộ tài khoản | `accounts/intake-and-recovery.spec.ts` | PASS |
 | HEALTH-01 | Gọi health endpoint | HTTP 200 | `health/health.spec.ts` | PASS |
 
-Các dòng nhóm nhiều assertion hoặc biến thể trong cùng spec; tổng Playwright API gần nhất là **53 passed, 0 skipped, 0 failed**, gồm SETUP-01, trên PostgreSQL tạm với migrations 001–029.
+Các dòng nhóm nhiều assertion hoặc biến thể trong cùng spec; tổng Playwright API gần nhất là **61 passed, 0 skipped, 0 failed**, gồm SETUP-01, trên PostgreSQL tạm với migrations 001–029.
 
 ## 3. Browser UI
 
@@ -106,7 +106,7 @@ Các dòng gộp thao tác cùng workflow; tổng browser suite mock API gần n
 | GAP-02 | SMTP thật → nhận email reset | Mailbox test/mail catcher đọc token | PENDING |
 | GAP-03 | Browser kết nối backend thật qua ghế và QR | Fixture session/ghế/mã QR tươi và frontend/backend cùng môi trường | PENDING |
 | GAP-04 | Camera vật lý quét QR trên thiết bị thật | Thiết bị có camera và quyền truy cập | PENDING |
-| GAP-05 | Full CI, artifact và evidence Git/PR | Push bản sửa lên PR và chạy lại workflow với PostgreSQL service tạm | PENDING |
+| GAP-05 | Lưu artifact và evidence Git/PR cho một lần chạy CI đầy đủ | Lưu run URL, SHA và artifact của CI #122 vào kho | PENDING — CI #122 đã xanh cả năm job, còn thiếu artifact lưu trong kho |
 
 ## 6. Quy tắc ghi evidence
 
